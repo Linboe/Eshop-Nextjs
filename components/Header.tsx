@@ -1,4 +1,4 @@
-/*import Link from "next/link";
+import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth"; 
 import { categories } from "@/lib/categories";
 import CartCount from "@/components/CartCount";
@@ -40,4 +40,4 @@ export default async function Header() {
       </nav>
     </header>
   );
-}*/   // KOMMENTERA UT ALLT OCH LÄGG TILL ENKEL HEADER NEDAN, SÅ ATT VI KAN TESTA SIDORNA. VI KOMMER ATT LÄGGA TILL MER SENARE.
+}

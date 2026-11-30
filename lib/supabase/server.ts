@@ -6,7 +6,7 @@
 // - cookies() from next/headers is async. Use getAll and setAll. setAll must be wrapped in try/catch (Server Components cannot set cookies)
 // - Never use a secret key here
 
-/* import { createServerClient } from "@supabase/ssr";      // KOMMENTERA UT DENNA RAD NÄR DU HAR INSTALLERAT @SUPABASE/SSR
+import { createServerClient } from "@supabase/ssr";      // KOMMENTERA UT DENNA RAD NÄR DU HAR INSTALLERAT @SUPABASE/SSR
 import { cookies } from "next/headers";
 
 // Supabase client for the server. It keeps the login session in cookies.
@@ -31,5 +31,4 @@ export async function createSupabase() {
       },
     },
   );
-}
-*/     // KOMMENTERA UT DENNA RAD NÄR DU HAR INSTALLERAT @SUPABASE/SSR
+}  
