@@ -1,24 +1,50 @@
 @import "tailwindcss";
 
-:root {
-  --background: #fffdf8;
-  --foreground: #34251b;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-serif: Georgia, "Times New Roman", serif;
+  --color-sand: #f0e5db;
+  --color-sand-dark: #e5d3c1;
+  --color-cream: #fbf7f2;
+  --color-line: #e0d0c0;
+  --color-mocha: #474329;
+  --color-muted: #6a654c;
+  --color-pink: #fc75b4;
+  --color-pink-tint: #f9c6dc;
+  --color-sage: #cdcfa9;
+  --color-cocoa: #2b2918;
+  --font-sans: var(--font-inter);
+  --font-serif: var(--font-fraunces);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  background: var(--color-sand);
+  color: var(--color-mocha);
+  font-family: var(--font-inter), sans-serif;
 }
 
-.font-serif {
-  font-family: Georgia, "Times New Roman", serif;
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center rounded-full bg-pink px-8 py-4 text-[15px] font-medium text-cocoa transition hover:brightness-95;
+  }
+  .btn-dark {
+    @apply inline-flex items-center justify-center rounded-full bg-mocha px-6 py-3 text-sm font-medium text-sand transition hover:opacity-90;
+  }
+  .chip {
+    @apply inline-flex items-center rounded-full border border-line bg-cream px-5 py-2.5 text-sm transition hover:border-mocha;
+  }
+  .chip-on {
+    @apply border-mocha bg-mocha text-sand;
+  }
+  .panel {
+    @apply rounded-[32px] border border-line bg-cream p-8 md:p-9;
+  }
+  .label-small {
+    @apply text-xs font-medium uppercase tracking-[0.14em] text-muted;
+  }
+  .input {
+    @apply mt-2 mb-5 block w-full rounded-2xl border border-line bg-sand px-4 py-4 text-base outline-none focus:border-mocha;
+  }
+  .heading {
+    @apply font-serif font-medium tracking-tight;
+  }
 }
+
