@@ -13,3 +13,11 @@
 **The answer:** Went well. 
 
 **Changes:** The focused tests caught two issues during the red/green cycle: duplicate signup initially returned 500 instead of 409, and an invalid email returned 500 instead of 400; both are fixed. 
+
+## Ticket 08: Log ouy
+
+> /implement ticket 08
+
+**The answer:** Went well. 
+
+**Changes:** 

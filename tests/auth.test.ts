@@ -12,6 +12,7 @@ import { sql } from "../lib/db";
 
 const loginUrl = "http://localhost:3000/api/auth/login";
 const registerUrl = "http://localhost:3000/api/auth/register";
+const logoutUrl = "http://localhost:3000/api/auth/logout";
 const email = process.env.TEST_USER_EMAIL;
 const password = process.env.TEST_USER_PASSWORD;
 const registration = {
@@ -89,6 +90,28 @@ describe("POST /api/auth/register", () => {
     await expect(duplicateResponse.json()).resolves.toEqual({
       error: "This email is already in use",
     });
+  });
+});
+
+describe("POST /api/auth/logout", () => {
+  it("ends the test customer's session", async () => {
+    if (!email || !password) {
+      throw new Error("Set TEST_USER_EMAIL and TEST_USER_PASSWORD to run auth integration tests");
+    }
+
+    const loginResponse = await loginWith(password);
+    expect(loginResponse.status).toBe(200);
+
+    const cookie = loginResponse.headers
+      .getSetCookie()
+      .map((value) => value.split(";")[0])
+      .join("; ");
+    const response = await fetch(logoutUrl, {
+      method: "POST",
+      headers: { Cookie: cookie },
+    });
+
+    expect(response.status).toBe(204);
   });
 });
 

@@ -41,11 +41,11 @@ Supabase must let a new account log in straight away, so the email confirmation 
 When a customer is logged in, the header shows a "Log out" button instead of "Log in". Clicking it calls `POST /api/auth/logout`, which ends the session (204), and sends the customer to `/`.
 
 ### Acceptance criteria
-- [ ] A "Log out" button is shown in the header when logged in, and a "Log in" link when not
-- [ ] After logging out I am sent to `/`, and opening `/profile` sends me to `/login`
+- [x] A "Log out" button is shown in the header when logged in, and a "Log in" link when not
+- [x] After logging out I am sent to `/`, and opening `/profile` sends me to `/login`
 
 ### Done when
-- [ ] Every criterion passes, checked by hand, and the tests and the build pass
+- [x] Every criterion passes, checked by hand, and the tests and the build pass
   (the integration test calls `POST /api/auth/logout`: 204; the redirect from `/profile` is checked by hand and in ticket 10's test)
 
 ## 10: Profile page
