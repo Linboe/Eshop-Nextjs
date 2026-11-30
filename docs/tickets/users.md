@@ -1,4 +1,4 @@
-# Users tickets (Person B)
+# Users tickets (Person B: Linn)
 
 ## 03: Log in
 **Owner:** Users   **User stories:** U2   **Blocked by:** 01
