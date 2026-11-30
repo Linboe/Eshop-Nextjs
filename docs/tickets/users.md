@@ -9,12 +9,12 @@ A customer opens `/login`, enters email and password, and is logged in. The form
 This ticket also creates `getCurrentUser()` in `lib/auth.ts`. It returns `{ id, email }` for the logged-in user or `null`. Orders uses it, so keep that shape. The header shows a "Log in" link when nobody is logged in. The page `/profile` comes in ticket 10, so until then it shows the 404 page.
 
 ### Acceptance criteria
-- [ ] `/login` with a correct email and password logs me in and sends me to `/profile`
-- [ ] If the page was opened from a protected page (`?next=/checkout`), I am sent back there after logging in
-- [ ] A wrong email or password shows "Wrong email or password" and I stay logged out
+- [x] `/login` with a correct email and password logs me in and sends me to `/profile`
+- [x] If the page was opened from a protected page (`?next=/checkout`), I am sent back there after logging in
+- [x] A wrong email or password shows "Wrong email or password" and I stay logged out
 
 ### Done when
-- [ ] Every criterion passes, checked by hand, and the tests and the build pass
+- [x] Every criterion passes, checked by hand, and the tests and the build pass
   (the integration test calls `POST /api/auth/login` with the test customer: 200, and with a wrong password: 401)
 
 ## 06: Register
