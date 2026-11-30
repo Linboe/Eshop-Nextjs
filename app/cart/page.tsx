@@ -4,6 +4,25 @@
 //
 // - A title and <CartList />. The page itself stays a Server Component
 
-export default function Page() {
-  return <p>TODO</p>;
+import Link from "next/link";
+import ProductImage from "@/components/ProductImage";
+import { categoryName } from "@/lib/categories";
+import { formatPrice } from "@/lib/formats";
+import type { Product } from "@/lib/types";
+
+export default function ProductCard({ product, imageClass = "aspect-[4/5]" }: { product: Product; imageClass?: string }) {
+  return (
+    <div className="relative">
+      <Link href={`/products/${product.id}`} className="block">
+        <ProductImage product={product} className={`rounded-[28px] ${imageClass}`} />
+        <div className="mt-4 flex items-start justify-between gap-4">
+          <div>
+            <div className="label-small">{categoryName(product.category)}</div>
+            <div className="heading mt-1 text-[22px] leading-tight">{product.name}</div>
+          </div>
+          <span className="pt-0.5 font-medium whitespace-nowrap">{formatPrice(product.price)}</span>
+        </div>
+      </Link>
+    </div>
+  );
 }
