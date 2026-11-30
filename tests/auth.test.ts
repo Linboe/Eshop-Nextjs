@@ -7,11 +7,18 @@
 // - Logout -> 204
 // - afterAll: delete the test account with sql`delete from auth.users where email = ${email}`
 
-import { describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it } from "vitest";
+import { sql } from "../lib/db";
 
 const loginUrl = "http://localhost:3000/api/auth/login";
+const registerUrl = "http://localhost:3000/api/auth/register";
 const email = process.env.TEST_USER_EMAIL;
 const password = process.env.TEST_USER_PASSWORD;
+const registration = {
+  email: `test-${Date.now()}@example.com`,
+  password: "test-password-123",
+  fullName: "Test Customer",
+};
 
 async function loginWith(passwordValue: string) {
   return fetch(loginUrl, {
@@ -43,4 +50,49 @@ describe("POST /api/auth/login", () => {
     expect(response.status).toBe(401);
     await expect(response.json()).resolves.toEqual({ error: "Wrong email or password" });
   });
+});
+
+describe("POST /api/auth/register", () => {
+  it("rejects invalid registration details", async () => {
+    const invalidRegistrations = [
+      { ...registration, email: "not-an-email" },
+      { ...registration, password: "short" },
+      { ...registration, fullName: "   " },
+    ];
+
+    for (const body of invalidRegistrations) {
+      const response = await fetch(registerUrl, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(body),
+      });
+
+      expect(response.status).toBe(400);
+    }
+  });
+
+  it("creates and logs in a customer, then rejects the duplicate email", async () => {
+    const request = () =>
+      fetch(registerUrl, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(registration),
+      });
+
+    const response = await request();
+
+    expect(response.status).toBe(201);
+    expect(response.headers.get("set-cookie")).toContain("sb-");
+
+    const duplicateResponse = await request();
+    expect(duplicateResponse.status).toBe(409);
+    await expect(duplicateResponse.json()).resolves.toEqual({
+      error: "This email is already in use",
+    });
+  });
+});
+
+afterAll(async () => {
+  await sql`delete from auth.users where email = ${registration.email}`;
+  await sql.end();
 });

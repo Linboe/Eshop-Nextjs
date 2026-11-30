@@ -26,12 +26,12 @@ This ticket also creates `getCurrentUser()` in `lib/auth.ts`. It returns `{ id, 
 Supabase must let a new account log in straight away, so the email confirmation setting has to be off in the project. Tell the team if it is not.
 
 ### Acceptance criteria
-- [ ] `/register` has full name, email and password, and a valid form creates the account and logs me in
-- [ ] After registering I am sent to `/profile`
-- [ ] If the email is already registered, the form shows "This email is already in use" and no second account is made
+- [x] `/register` has full name, email and password, and a valid form creates the account and logs me in
+- [x] After registering I am sent to `/profile`
+- [x] If the email is already registered, the form shows "This email is already in use" and no second account is made
 
 ### Done when
-- [ ] Every criterion passes, checked by hand, and the tests and the build pass
+- [x] Every criterion passes, checked by hand, and the tests and the build pass
   (the integration test registers `test-…@example.com`: 201, registers it again: 409, and removes the account in `afterAll`)
 
 ## 08: Log out
