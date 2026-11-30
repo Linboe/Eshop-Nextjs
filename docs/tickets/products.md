@@ -1,4 +1,4 @@
-# Products tickets (Person A)
+# Products tickets (Person A: Alda)
 
 ## 02: Browse products
 **Owner:** Products   **User stories:** P1   **Blocked by:** 01
