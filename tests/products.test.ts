@@ -1,11 +1,3 @@
-// File: tests/products.test.ts
-// Owner: Person A (Products)   Tickets: 02, 04, 05
-// Integration tests for the product pages.
-//
-// - /products shows a product's name
-// - ?category=lighting shows a lighting product and not a furniture product; ?category=unknown shows "No products in this category"
-// - /products/[id] shows the name and "Add to cart"; /products/999999 gives 404
-
 import { expect, test } from "vitest";
 import { get, someProducts } from "./helpers";
 
@@ -14,4 +6,30 @@ test("P1: /products shows the products", async () => {
   const res = await get("/products");
   expect(res.status).toBe(200);
   expect(await res.text()).toContain(product.name);
+});
+
+test("P2: filtering by category shows only that category", async () => {
+  const lighting = await get("/products?category=lighting");
+  const html = await lighting.text();
+  expect(lighting.status).toBe(200);
+  expect(html).toContain("Arc Floor Lamp");
+  expect(html).not.toContain("Oak Lounge Chair");
+});
+
+test("P2: an unknown category shows a message", async () => {
+  const res = await get("/products?category=unknown");
+  expect(res.status).toBe(200);
+  expect(await res.text()).toContain("No products in this category");
+});
+
+test("P3: a product page shows the product", async () => {
+  const [product] = await someProducts();
+  const res = await get(`/products/${product.id}`);
+  expect(res.status).toBe(200);
+  expect(await res.text()).toContain(product.name);
+});
+
+test("P3: a product that does not exist gives 404", async () => {
+  const res = await get("/products/999999");
+  expect(res.status).toBe(404);
 });
