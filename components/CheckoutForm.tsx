@@ -10,20 +10,40 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useState, useSyncExternalStore, type FormEvent } from "react";
 import { formatPrice } from "@/lib/formats";
 import type { Product } from "@/lib/types";
 
 type CartItem = { productId: number; quantity: number };
 
-function readCart(): CartItem[] {
+function subscribe(onChange: () => void) {
+  window.addEventListener("cart-changed", onChange);
+  window.addEventListener("storage", onChange);
+  return () => {
+    window.removeEventListener("cart-changed", onChange);
+    window.removeEventListener("storage", onChange);
+  };
+}
+
+function readRaw() {
   try {
-    const data = JSON.parse(localStorage.getItem("cart") ?? "[]");
+    return localStorage.getItem("cart") ?? "[]";
+  } catch {
+    return "[]";
+  }
+}
+
+function readCart(raw: string): CartItem[] {
+  try {
+    const data: unknown = JSON.parse(raw);
     if (!Array.isArray(data)) return [];
     const items: CartItem[] = [];
     for (const item of data) {
-      const productId = Number(item?.productId);
-      const quantity = Number(item?.quantity);
+      if (typeof item !== "object" || item === null) continue;
+      const row = item as { productId?: unknown; quantity?: unknown };
+      const productId = Number(row.productId);
+      const quantity = Number(row.quantity);
       if (!Number.isInteger(productId) || !Number.isInteger(quantity) || quantity < 1) continue;
       items.push({ productId, quantity });
     }
@@ -33,25 +53,42 @@ function readCart(): CartItem[] {
   }
 }
 
+// Products owns clearCart() in lib/cart.ts. That file does not export it yet,
+// so this empties the same localStorage key their function will use.
+function clearCart() {
+  localStorage.setItem("cart", "[]");
+  window.dispatchEvent(new Event("cart-changed"));
+}
+
 export default function CheckoutForm() {
-  const [cart, setCart] = useState<CartItem[]>([]);
+  const router = useRouter();
+  const raw = useSyncExternalStore(subscribe, readRaw, () => "[]");
+  const cart = useMemo(() => readCart(raw), [raw]);
   const [products, setProducts] = useState<Product[]>([]);
   const [fullName, setFullName] = useState("");
   const [address, setAddress] = useState("");
   const [postcode, setPostcode] = useState("");
   const [city, setCity] = useState("");
+  const [error, setError] = useState("");
+  const [pending, setPending] = useState(false);
+
+  const ids = cart.map((item) => item.productId).join(",");
 
   useEffect(() => {
-    const items = readCart();
-    setCart(items);
-    if (items.length === 0) return;
-
-    const ids = items.map((item) => item.productId).join(",");
+    if (!ids) return;
+    let cancelled = false;
     fetch(`/api/products?ids=${ids}`)
       .then((res) => (res.ok ? res.json() : { products: [] }))
-      .then((data: { products?: Product[] }) => setProducts(data.products ?? []))
-      .catch(() => setProducts([]));
-  }, []);
+      .then((data: { products?: Product[] }) => {
+        if (!cancelled) setProducts(data.products ?? []);
+      })
+      .catch(() => {
+        if (!cancelled) setProducts([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [ids]);
 
   if (cart.length === 0) {
     return (
@@ -73,9 +110,47 @@ export default function CheckoutForm() {
     0,
   );
 
+  async function placeOrder(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!fullName.trim() || !address.trim() || !postcode.trim() || !city.trim()) {
+      setError("Please fill in all fields");
+      return;
+    }
+
+    setPending(true);
+    setError("");
+    const res = await fetch("/api/orders", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        fullName: fullName.trim(),
+        address: address.trim(),
+        postcode: postcode.trim(),
+        city: city.trim(),
+        items: cart.map((item) => ({ productId: item.productId, quantity: item.quantity })),
+      }),
+    });
+
+    if (res.status === 201) {
+      const data: { id: number } = await res.json();
+      clearCart();
+      router.push(`/orders/${data.id}`);
+      return;
+    }
+
+    setPending(false);
+    if (res.status === 401) {
+      router.push("/login?next=/checkout");
+      return;
+    }
+
+    const data: { error?: string } = await res.json().catch(() => ({}));
+    if (data.error) setError(data.error);
+  }
+
   return (
     <div className="grid items-start gap-8 lg:grid-cols-2">
-      <form className="panel">
+      <form className="panel" onSubmit={placeOrder}>
         <p className="label-small">Delivery details</p>
         <label className="mt-6 block">
           Full name
@@ -93,6 +168,11 @@ export default function CheckoutForm() {
           City
           <input className="input" value={city} onChange={(event) => setCity(event.target.value)} />
         </label>
+        {error ? <p>{error}</p> : null}
+        <button className="btn w-full" type="submit" disabled={pending}>
+          Place order
+        </button>
+        <p className="mt-4 text-sm text-muted">Payment is a demo and no card is charged.</p>
       </form>
 
       <section className="panel">
