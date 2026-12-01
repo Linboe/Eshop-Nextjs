@@ -1,9 +1,10 @@
-// File: app/cart/page.tsx
-// Owner: Person A (Products)   Tickets: 09
-// The /cart page.
-//
-// - A title and <CartList />. The page itself stays a Server Component
+import CartList from "@/components/CartList";
 
-export default function Page() {
-  return <p>TODO</p>;
+export default function CartPage() {
+  return (
+    <div className="mx-auto w-full max-w-7xl px-4 py-12 md:px-12">
+      <h1 className="heading mb-8 text-5xl">Your cart</h1>
+      <CartList />
+    </div>
+  );
 }
