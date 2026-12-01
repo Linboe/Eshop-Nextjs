@@ -55,10 +55,10 @@ When a customer is logged in, the header shows a "Log out" button instead of "Lo
 `/profile` shows the customer's full name and email, in the card from the design. There is a place under it for the order history, which Orders adds in ticket 14. A visitor who is not logged in is sent to `/login`. The page checks the login itself with `getCurrentUser()`.
 
 ### Acceptance criteria
-- [ ] `/profile` shows my full name and email
-- [ ] `/profile` also shows my order history (see O4, built in ticket 14)
-- [ ] If I am not logged in, `/profile` sends me to `/login`
+- [x] `/profile` shows my full name and email
+- [x] `/profile` also shows my order history (see O4, built in ticket 14)
+- [x] If I am not logged in, `/profile` sends me to `/login`
 
 ### Done when
-- [ ] Every criterion passes, checked by hand, and the tests and the build pass
+- [x] Every criterion passes, checked by hand, and the tests and the build pass
   (the integration test fetches `/profile` without a login and checks the redirect to `/login`, then logs in as the test customer and checks the email on the page. The order history line is checked in ticket 14)
