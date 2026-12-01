@@ -1,6 +1,7 @@
 import { sql } from "../lib/db";
 
-export const BASE = process.env.BASE_URL ?? "http://localhost:3000";
+const configured = process.env.BASE_URL;
+export const BASE = configured && configured.startsWith("http") ? configured : "http://localhost:3000";
 
 export function postJson(path: string, body: unknown, cookie = "") {
   return fetch(`${BASE}${path}`, {
