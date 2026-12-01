@@ -7,6 +7,7 @@
 // - Leave room for <OrderHistory userId={user.id} /> (Orders builds it in ticket 14)
 
 import { redirect } from "next/navigation";
+import OrderHistory from "@/components/OrderHistory";
 import { getCurrentUser } from "@/lib/auth";
 import { sql } from "@/lib/db";
 
@@ -37,6 +38,7 @@ export default async function Page() {
 
         <section>
           <h2 className="heading mb-4 text-3xl">Order history</h2>
+          <OrderHistory userId={user.id} />
         </section>
       </div>
     </section>
