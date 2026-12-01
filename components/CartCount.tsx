@@ -1,11 +1,14 @@
-// File: components/CartCount.tsx
-// Owner: Person A (Products)   Tickets: 07
-// The "Cart · 2" button in the header.
-//
-// - "use client". Use useCart() and countItems(), link to /cart
-
 "use client";
 
+import Link from "next/link";
+import { countItems, useCart } from "@/lib/cart";
+
+// The "Cart · 2" button in the header.
 export default function CartCount() {
-  return null;
+  const count = countItems(useCart());
+  return (
+    <Link href="/cart" className="btn-dark">
+      {`Cart · ${count}`}
+    </Link>
+  );
 }
