@@ -137,3 +137,26 @@ test("a missing order shows the 404 page", async () => {
   expect(res.status).toBe(404);
   expect(html).toContain("This page could not be found");
 });
+
+test("the profile shows the test customer's order number", async () => {
+  const cookie = await loginAsTestUser();
+  const email = process.env.TEST_USER_EMAIL;
+  if (!email) throw new Error("TEST_USER_EMAIL is not set");
+  const [user] = await sql<{ id: string }[]>`
+    select id from auth.users where email = ${email}
+  `;
+  const [product] = await someProducts();
+  const [order] = await sql<{ id: number }[]>`
+    insert into orders (user_id, full_name, address, postcode, city, total)
+    values (${user.id}, ${"test-history"}, ${"Street 1"}, ${"12345"}, ${"Town"}, ${Number(product.price)})
+    returning id
+  `;
+  const orderId = Number(order.id);
+  orderIds.push(orderId);
+
+  const res = await get("/profile", cookie);
+  const html = await res.text();
+  expect(res.status).toBe(200);
+  expect(html).toContain(`Order ${orderId}`);
+  expect(html).toContain(`/orders/${orderId}`);
+});
