@@ -10,6 +10,7 @@
 
 import { afterAll, expect, test } from "vitest";
 import { sql } from "../lib/db";
+import { formatDate, formatPrice } from "../lib/format";
 import { get, loginAsTestUser, postJson, someProducts } from "./helpers";
 
 const orderIds: number[] = [];
@@ -89,4 +90,50 @@ test("the test customer can place an order", async () => {
     select total from orders where id = ${body.id}
   `;
   expect(Number(saved.total)).toBe(Number(product.price) * quantity);
+});
+
+test("the order page shows the test customer's order", async () => {
+  const cookie = await loginAsTestUser();
+  const email = process.env.TEST_USER_EMAIL;
+  if (!email) throw new Error("TEST_USER_EMAIL is not set");
+  const [user] = await sql<{ id: string }[]>`
+    select id from auth.users where email = ${email}
+  `;
+  const products = await someProducts();
+  const product = products[0];
+  const quantity = 2;
+  const total = Number(product.price) * quantity;
+
+  const [order] = await sql<{ id: number; created_at: Date }[]>`
+    insert into orders (user_id, full_name, address, postcode, city, total)
+    values (${user.id}, ${"test-confirm"}, ${"Street 1"}, ${"12345"}, ${"Town"}, ${total})
+    returning id, created_at
+  `;
+  const orderId = Number(order.id);
+  orderIds.push(orderId);
+  await sql`
+    insert into order_items (order_id, product_id, product_name, unit_price, quantity)
+    values (${order.id}, ${product.id}, ${product.name}, ${product.price}, ${quantity})
+  `;
+
+  const res = await get(`/orders/${orderId}`, cookie);
+  const html = await res.text();
+  expect(res.status).toBe(200);
+  expect(html).toContain(`Order ${orderId}`);
+  expect(html).toContain("test-confirm");
+  expect(html).toContain("Street 1");
+  expect(html).toContain("12345");
+  expect(html).toContain("Town");
+  expect(html).toContain(product.name);
+  expect(html).toContain(`Qty ${quantity}`);
+  expect(html).toContain(formatPrice(total));
+  expect(html).toContain(formatDate(new Date(order.created_at)));
+});
+
+test("a missing order shows the 404 page", async () => {
+  const cookie = await loginAsTestUser();
+  const res = await get("/orders/999999999", cookie);
+  const html = await res.text();
+  expect(res.status).toBe(404);
+  expect(html).toContain("This page could not be found");
 });
