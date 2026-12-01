@@ -4,6 +4,12 @@
 //
 // - supabase.auth.signOut(), then answer 204 with no body
 
+import { createSupabase } from "@/lib/supabase/server";
+
 export async function POST() {
-  return Response.json({ error: "Not built yet" }, { status: 501 });
+  const supabase = await createSupabase();
+  const { error } = await supabase.auth.signOut();
+  if (error) throw error;
+
+  return new Response(null, { status: 204 });
 }

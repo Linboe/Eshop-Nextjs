@@ -6,6 +6,22 @@
 
 "use client";
 
+import { useRouter } from "next/navigation";
+
 export default function LogoutButton() {
-  return null;
+  const router = useRouter();
+
+  async function handleLogout() {
+    const response = await fetch("/api/auth/logout", { method: "POST" });
+    if (!response.ok) throw new Error("Could not log out");
+
+    router.push("/");
+    router.refresh();
+  }
+
+  return (
+    <button type="button" onClick={handleLogout} className="hover:underline">
+      Log out
+    </button>
+  );
 }
