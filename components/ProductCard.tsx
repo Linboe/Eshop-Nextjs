@@ -1,4 +1,5 @@
 import Link from "next/link";
+import AddToCartButton from "@/components/AddToCartButton";
 import ProductImage from "@/components/ProductImage";
 import { categoryName } from "@/lib/categories";
 import { formatPrice } from "@/lib/format";
@@ -17,6 +18,8 @@ export default function ProductCard({ product, imageClass = "aspect-[4/5]" }: { 
           <span className="pt-0.5 font-medium whitespace-nowrap">{formatPrice(product.price)}</span>
         </div>
       </Link>
+      {/* The button sits on top of the image, next to the link (not inside it) */}
+      <AddToCartButton productId={product.id} variant="round" className="absolute top-3 right-3" />
     </div>
   );
 }

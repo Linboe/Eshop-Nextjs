@@ -33,3 +33,9 @@ test("P3: a product that does not exist gives 404", async () => {
   const res = await get("/products/999999");
   expect(res.status).toBe(404);
 });
+
+test("P4: the product page has the add to cart button", async () => {
+  const [product] = await someProducts();
+  const res = await get(`/products/${product.id}`);
+  expect(await res.text()).toContain("Add to cart");
+});

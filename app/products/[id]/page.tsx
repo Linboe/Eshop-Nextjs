@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import AddToCartButton from "@/components/AddToCartButton";
 import ProductImage from "@/components/ProductImage";
 import { categoryName } from "@/lib/categories";
 import { sql } from "@/lib/db";
@@ -28,6 +29,8 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
         <h1 className="heading mt-2 mb-3 text-4xl md:text-5xl">{product.name}</h1>
         <p className="text-2xl font-medium">{formatPrice(product.price)}</p>
         <p className="my-6 leading-relaxed text-muted">{product.description}</p>
+
+        <AddToCartButton productId={product.id} />
 
         <div className="mt-8 flex justify-between border-t border-line py-4 text-[15px]">
           <span className="label-small">Material</span>
