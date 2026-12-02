@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "test": "vitest run",
-    "lint": "eslint"
+    "lint": "eslint",
+    "home-images": "node scripts/home-images.mjs",
+    "fix-images": "bash scripts/fix-images.sh"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

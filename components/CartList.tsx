@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import ProductArt from "@/components/ProductArt";
+import ProductImage from "@/components/ProductImage";
 import { removeFromCart, setQuantity } from "@/lib/cart";
 import { formatPrice } from "@/lib/format";
 import { useCartProducts } from "@/lib/useCartProducts";
@@ -27,7 +27,7 @@ export default function CartList() {
       <div className="panel">
         {lines.map(({ product, quantity }) => (
           <div key={product.id} className="flex items-center gap-4 border-b border-line py-5 first:pt-0 last:border-b-0 last:pb-0">
-            <ProductArt category={product.category} tone={product.id} className="h-20 w-20 shrink-0 rounded-2xl" />
+            <ProductImage product={product} className="h-20 w-20 shrink-0 rounded-2xl" />
             <div className="flex-1">
               <Link href={`/products/${product.id}`} className="heading text-xl hover:underline">
                 {product.name}
