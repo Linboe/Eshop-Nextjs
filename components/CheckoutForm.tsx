@@ -1,198 +1,235 @@
-// File: components/CheckoutForm.tsx
-// Owner: Person C (Orders)   Tickets: 11, 12
-// Cart summary and the delivery form.
-//
-// - "use client". Use useCartProducts() for the items and the total
-// - Form: full name, address, postcode, city. Empty cart -> "Your cart is empty" and a link to /products
-// - Place order: POST /api/orders with the delivery fields and the cart (ids and quantities only)
-// - 201 -> clearCart() and go to /orders/[id]. 401 -> /login?next=/checkout. Other error -> show the message
-
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState, useSyncExternalStore, type FormEvent } from "react";
-import { formatPrice } from "@/lib/formats";
-import type { Product } from "@/lib/types";
+import CardPreview from "@/components/CardPreview";
+import CheckoutSteps from "@/components/CheckoutSteps";
+import ProductImage from "@/components/ProductImage";
+import { clearCart } from "@/lib/cart";
+import { checkCard, formatCardNumber, formatExpiry, type CardErrors } from "@/lib/card";
+import { formatPrice } from "@/lib/format";
+import { useCartProducts } from "@/lib/useCartProducts";
 
-type CartItem = { productId: number; quantity: number };
-
-function subscribe(onChange: () => void) {
-  window.addEventListener("cart-changed", onChange);
-  window.addEventListener("storage", onChange);
-  return () => {
-    window.removeEventListener("cart-changed", onChange);
-    window.removeEventListener("storage", onChange);
-  };
-}
-
-function readRaw() {
-  try {
-    return localStorage.getItem("cart") ?? "[]";
-  } catch {
-    return "[]";
-  }
-}
-
-function readCart(raw: string): CartItem[] {
-  try {
-    const data: unknown = JSON.parse(raw);
-    if (!Array.isArray(data)) return [];
-    const items: CartItem[] = [];
-    for (const item of data) {
-      if (typeof item !== "object" || item === null) continue;
-      const row = item as { productId?: unknown; quantity?: unknown };
-      const productId = Number(row.productId);
-      const quantity = Number(row.quantity);
-      if (!Number.isInteger(productId) || !Number.isInteger(quantity) || quantity < 1) continue;
-      items.push({ productId, quantity });
-    }
-    return items;
-  } catch {
-    return [];
-  }
-}
-
-// Products owns clearCart() in lib/cart.ts. That file does not export it yet,
-// so this empties the same localStorage key their function will use.
-function clearCart() {
-  localStorage.setItem("cart", "[]");
-  window.dispatchEvent(new Event("cart-changed"));
+function Field({ label, error, children }: { label: string; error?: string; children: React.ReactNode }) {
+  return (
+    <label className="block text-sm">
+      {label}
+      {children}
+      {error && <span className="-mt-3 mb-4 block text-sm text-red-700 dark:text-red-300">{error}</span>}
+    </label>
+  );
 }
 
 export default function CheckoutForm() {
   const router = useRouter();
-  const raw = useSyncExternalStore(subscribe, readRaw, () => "[]");
-  const cart = useMemo(() => readCart(raw), [raw]);
-  const [products, setProducts] = useState<Product[]>([]);
-  const [fullName, setFullName] = useState("");
-  const [address, setAddress] = useState("");
-  const [postcode, setPostcode] = useState("");
-  const [city, setCity] = useState("");
+  const { cart, lines, total, loading } = useCartProducts();
+
+  // Step 1 is the delivery details, step 2 is the payment.
+  const [step, setStep] = useState<1 | 2>(1);
+  const [delivery, setDelivery] = useState({ fullName: "", address: "", postcode: "", city: "" });
+  const [card, setCard] = useState({ number: "", name: "", expiry: "", cvc: "" });
+  const [cardErrors, setCardErrors] = useState<CardErrors>({});
   const [error, setError] = useState("");
-  const [pending, setPending] = useState(false);
+  const [paying, setPaying] = useState(false);
 
-  const ids = cart.map((item) => item.productId).join(",");
+  const changeDelivery = (key: keyof typeof delivery) => (event: React.ChangeEvent<HTMLInputElement>) =>
+    setDelivery({ ...delivery, [key]: event.target.value });
 
-  useEffect(() => {
-    if (!ids) return;
-    let cancelled = false;
-    fetch(`/api/products?ids=${ids}`)
-      .then((res) => (res.ok ? res.json() : { products: [] }))
-      .then((data: { products?: Product[] }) => {
-        if (!cancelled) setProducts(data.products ?? []);
-      })
-      .catch(() => {
-        if (!cancelled) setProducts([]);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [ids]);
-
-  if (cart.length === 0) {
-    return (
-      <p>
-        Your cart is empty.{" "}
-        <Link href="/products" className="underline">
-          Browse products
-        </Link>
-      </p>
-    );
-  }
-
-  const lines = cart.map((item) => ({
-    item,
-    product: products.find((row) => Number(row.id) === item.productId),
-  }));
-  const total = lines.reduce(
-    (sum, line) => sum + (line.product ? Number(line.product.price) * line.item.quantity : 0),
-    0,
-  );
-
-  async function placeOrder(event: FormEvent<HTMLFormElement>) {
+  function goToPayment(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!fullName.trim() || !address.trim() || !postcode.trim() || !city.trim()) {
+    const allFilled = Object.values(delivery).every((value) => value.trim() !== "");
+    if (!allFilled) {
       setError("Please fill in all fields");
       return;
     }
-
-    setPending(true);
     setError("");
+    setStep(2);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  async function pay(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+
+    const errors = checkCard(card);
+    setCardErrors(errors);
+    if (Object.keys(errors).length > 0) return;
+
+    setPaying(true);
+
+    // This is a demo: we only pretend to process the payment.
+    // The card details stay in this component. They are never sent to the server or saved.
+    await new Promise((resolve) => setTimeout(resolve, 1200));
+
     const res = await fetch("/api/orders", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        fullName: fullName.trim(),
-        address: address.trim(),
-        postcode: postcode.trim(),
-        city: city.trim(),
-        items: cart.map((item) => ({ productId: item.productId, quantity: item.quantity })),
+        ...delivery,
+        items: cart, // only ids and quantities. The server finds the prices itself.
       }),
     });
 
     if (res.status === 201) {
-      const data: { id: number } = await res.json();
+      const data = await res.json();
       clearCart();
       router.push(`/orders/${data.id}`);
+      router.refresh();
       return;
     }
 
-    setPending(false);
     if (res.status === 401) {
       router.push("/login?next=/checkout");
       return;
     }
 
-    const data: { error?: string } = await res.json().catch(() => ({}));
-    if (data.error) setError(data.error);
+    const data = await res.json().catch(() => null);
+    setError(data?.error ?? "Something went wrong");
+    setPaying(false);
+  }
+
+  if (cart.length === 0) {
+    return (
+      <div className="panel text-center">
+        <p className="text-lg">Your cart is empty</p>
+        <Link href="/products" className="btn mt-6">
+          Browse products
+        </Link>
+      </div>
+    );
   }
 
   return (
-    <div className="grid items-start gap-8 lg:grid-cols-2">
-      <form className="panel" onSubmit={placeOrder}>
-        <p className="label-small">Delivery details</p>
-        <label className="mt-6 block">
-          Full name
-          <input className="input" value={fullName} onChange={(event) => setFullName(event.target.value)} />
-        </label>
-        <label className="block">
-          Address
-          <input className="input" value={address} onChange={(event) => setAddress(event.target.value)} />
-        </label>
-        <label className="block">
-          Postcode
-          <input className="input" value={postcode} onChange={(event) => setPostcode(event.target.value)} />
-        </label>
-        <label className="block">
-          City
-          <input className="input" value={city} onChange={(event) => setCity(event.target.value)} />
-        </label>
-        {error ? <p>{error}</p> : null}
-        <button className="btn w-full" type="submit" disabled={pending}>
-          Place order
-        </button>
-        <p className="mt-4 text-sm text-muted">Payment is a demo and no card is charged.</p>
-      </form>
+    <div>
+      <CheckoutSteps step={step} />
 
-      <section className="panel">
-        <p className="label-small">Your order</p>
-        <ul className="mt-6 space-y-4">
-          {lines.map(({ item, product }) => (
-            <li key={item.productId} className="flex items-baseline justify-between gap-4">
-              <span>
-                {product?.name ?? `Product ${item.productId}`}
-                <span className="mt-1 block text-sm text-muted">Qty {item.quantity}</span>
-              </span>
-              <span>{product ? formatPrice(Number(product.price) * item.quantity) : ""}</span>
-            </li>
-          ))}
-        </ul>
-        <p className="mt-6 flex justify-between border-t border-line pt-4 font-medium">
-          <span>Total</span>
-          <span>{formatPrice(total)}</span>
-        </p>
-      </section>
+      <div className="grid items-start gap-8 lg:grid-cols-[1.3fr_1fr]">
+        {step === 1 ? (
+          <form key="delivery" id="delivery-form" onSubmit={goToPayment} className="panel anim-up">
+            <p className="label-small mb-4">Delivery details</p>
+            <Field label="Full name">
+              <input value={delivery.fullName} onChange={changeDelivery("fullName")} type="text" className="input" />
+            </Field>
+            <Field label="Address">
+              <input value={delivery.address} onChange={changeDelivery("address")} type="text" className="input" />
+            </Field>
+            <div className="grid gap-x-4 sm:grid-cols-[1fr_2fr]">
+              <Field label="Postcode">
+                <input value={delivery.postcode} onChange={changeDelivery("postcode")} type="text" className="input" />
+              </Field>
+              <Field label="City">
+                <input value={delivery.city} onChange={changeDelivery("city")} type="text" className="input" />
+              </Field>
+            </div>
+            {error && <p className="text-sm text-red-700 dark:text-red-300">{error}</p>}
+          </form>
+        ) : (
+          <div key="payment" className="anim-up space-y-6">
+            <CardPreview number={card.number} name={card.name} expiry={card.expiry} />
+
+            <form id="payment-form" onSubmit={pay} className="panel">
+              <div className="mb-6 flex items-start justify-between gap-4">
+                <div>
+                  <p className="label-small mb-2">Payment</p>
+                  <p className="text-sm text-muted">
+                    {`${delivery.fullName}, ${delivery.address}, ${delivery.postcode} ${delivery.city}`}
+                  </p>
+                </div>
+                <button type="button" onClick={() => setStep(1)} className="chip shrink-0">
+                  Edit
+                </button>
+              </div>
+
+              <Field label="Card number" error={cardErrors.number}>
+                <input
+                  value={card.number}
+                  onChange={(event) => setCard({ ...card, number: formatCardNumber(event.target.value) })}
+                  inputMode="numeric"
+                  autoComplete="off"
+                  placeholder="1234 5678 9012 3456"
+                  className="input"
+                />
+              </Field>
+              <Field label="Name on card" error={cardErrors.name}>
+                <input
+                  value={card.name}
+                  onChange={(event) => setCard({ ...card, name: event.target.value })}
+                  autoComplete="off"
+                  className="input"
+                />
+              </Field>
+              <div className="grid gap-x-4 sm:grid-cols-2">
+                <Field label="Expiry date" error={cardErrors.expiry}>
+                  <input
+                    value={card.expiry}
+                    onChange={(event) => setCard({ ...card, expiry: formatExpiry(event.target.value) })}
+                    inputMode="numeric"
+                    autoComplete="off"
+                    placeholder="MM/YY"
+                    className="input"
+                  />
+                </Field>
+                <Field label="Security code" error={cardErrors.cvc}>
+                  <input
+                    value={card.cvc}
+                    onChange={(event) => setCard({ ...card, cvc: event.target.value.replace(/\D/g, "").slice(0, 4) })}
+                    inputMode="numeric"
+                    autoComplete="off"
+                    placeholder="123"
+                    className="input"
+                  />
+                </Field>
+              </div>
+
+              <p className="rounded-2xl bg-sand-dark px-4 py-3 text-sm text-muted">
+                This is a demo. No real payment is made, and your card details are never sent or saved. Test card:
+                4242 4242 4242 4242, any future date and any 3 digits.
+              </p>
+              {error && <p className="mt-4 text-sm text-red-700 dark:text-red-300">{error}</p>}
+            </form>
+          </div>
+        )}
+
+        <div className="panel">
+          <p className="label-small mb-4">Your order</p>
+          {loading ? (
+            <p className="text-muted">Loading...</p>
+          ) : (
+            lines.map(({ product, quantity }) => (
+              <div key={product.id} className="flex items-center gap-4 border-t border-line py-4">
+                <ProductImage product={product} className="h-16 w-16 shrink-0 rounded-2xl" />
+                <div className="flex-1">
+                  <div className="font-medium">{product.name}</div>
+                  <div className="label-small">{`Qty ${quantity}`}</div>
+                </div>
+                <span className="font-medium">{formatPrice(product.price * quantity)}</span>
+              </div>
+            ))
+          )}
+          <div className="flex items-center justify-between border-t border-line py-6">
+            <span className="label-small">Total</span>
+            <span className="heading text-3xl">{formatPrice(total)}</span>
+          </div>
+          <button
+            type="submit"
+            form={step === 1 ? "delivery-form" : "payment-form"}
+            disabled={paying || loading}
+            className="btn w-full"
+          >
+            {paying ? (
+              <>
+                <span className="mr-3 h-4 w-4 animate-spin rounded-full border-2 border-cocoa/30 border-t-cocoa" />
+                Processing payment...
+              </>
+            ) : step === 1 ? (
+              "Continue to payment"
+            ) : (
+              `Pay ${formatPrice(total)}`
+            )}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
