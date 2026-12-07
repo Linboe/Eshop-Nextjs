@@ -30,7 +30,8 @@ The stakeholder fixed these requirements. Don't ask about them, and don't change
 
 ## Scope
 - Each user story needs one error case, not every status code
-- Plan stage 1 only. Put ideas for stage 2 and an admin panel under Out of scope. They get their own grilling later, which adds to the same PRD, ER and tickets
+- Plan stage 2 now, and add to the same PRD, ER and tickets. Put ideas for an
+admin panel under Out of scope, unless the group has already built one.
 
 ## Verify
 - Every ticket is verified twice: an integration test (Vitest 3, run against `npm run dev`), and by hand in the browser. A test that has never failed proves nothing, so break the code once and see it fail
