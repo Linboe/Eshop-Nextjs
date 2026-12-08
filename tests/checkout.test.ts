@@ -4,18 +4,20 @@
 //
 // - Without a login: 401. An empty field: 400. Not enough stock: 409
 // - A valid order is saved as pending, the total comes from the database, and the answer has a Stripe url
-// - O3 stays for ticket 22
+// - O3: pending text, 404 for someone else's order, and the status is unchanged
 
 import { afterAll, expect, test } from "vitest";
 import { sql } from "../lib/db";
-import { loginAsTestUser, postJson, someProducts } from "./helpers";
+import { BASE, get, loginAsTestUser, postJson, someProducts } from "./helpers";
 
 const orderIds: number[] = [];
 const productIds: number[] = [];
+const extraEmails: string[] = [];
 
 afterAll(async () => {
   if (orderIds.length > 0) await sql`delete from orders where id in ${sql(orderIds)}`;
   if (productIds.length > 0) await sql`delete from products where id in ${sql(productIds)}`;
+  if (extraEmails.length > 0) await sql`delete from auth.users where email in ${sql(extraEmails)}`;
 });
 
 test("POST /api/orders without a login returns 401", async () => {
@@ -104,4 +106,80 @@ test("a valid order is pending and the answer has a Stripe url", async () => {
   expect(Number(saved.total)).toBe(Number(product.price) * quantity);
 });
 
-test.todo("O3: a pending order shows 'We are confirming your payment', someone else's order gives 404, and opening the page does not change the status");
+test("a pending order shows that the payment is being confirmed and the status stays the same", async () => {
+  const cookie = await loginAsTestUser();
+  const email = process.env.TEST_USER_EMAIL;
+  if (!email) throw new Error("TEST_USER_EMAIL is not set");
+  const [user] = await sql<{ id: string }[]>`select id from auth.users where email = ${email}`;
+  const [order] = await sql<{ id: number; status: string }[]>`
+    insert into orders (user_id, full_name, address, postcode, city, total, status)
+    values (${user.id}, ${"test-pending-status"}, ${"Street 1"}, ${"12345"}, ${"Town"}, 100, ${"pending"})
+    returning id, status
+  `;
+  orderIds.push(Number(order.id));
+
+  const res = await get(`/orders/${order.id}`, cookie);
+  const html = await res.text();
+  expect(res.status).toBe(200);
+  expect(html).toContain("We are confirming your payment");
+  expect(html).toContain("pending");
+
+  const [after] = await sql<{ status: string }[]>`select status from orders where id = ${order.id}`;
+  expect(after.status).toBe(order.status);
+});
+
+test("a paid order shows the confirmation and a cancelled order shows the cart link", async () => {
+  const cookie = await loginAsTestUser();
+  const email = process.env.TEST_USER_EMAIL;
+  if (!email) throw new Error("TEST_USER_EMAIL is not set");
+  const [user] = await sql<{ id: string }[]>`select id from auth.users where email = ${email}`;
+
+  const [paid] = await sql<{ id: number }[]>`
+    insert into orders (user_id, full_name, address, postcode, city, total, status)
+    values (${user.id}, ${"test-paid-status"}, ${"Street 1"}, ${"12345"}, ${"Town"}, 100, ${"paid"})
+    returning id
+  `;
+  const [cancelled] = await sql<{ id: number }[]>`
+    insert into orders (user_id, full_name, address, postcode, city, total, status)
+    values (${user.id}, ${"test-cancelled-status"}, ${"Street 1"}, ${"12345"}, ${"Town"}, 100, ${"cancelled"})
+    returning id
+  `;
+  orderIds.push(Number(paid.id), Number(cancelled.id));
+
+  const paidHtml = await (await get(`/orders/${paid.id}`, cookie)).text();
+  expect(paidHtml).toContain("Order confirmation");
+  expect(paidHtml).not.toContain("We are confirming your payment");
+
+  const cancelledRes = await get(`/orders/${cancelled.id}`, cookie);
+  const cancelledHtml = await cancelledRes.text();
+  expect(cancelledRes.status).toBe(200);
+  expect(cancelledHtml).toContain("The payment was cancelled");
+  expect(cancelledHtml).toContain("Back to cart");
+});
+
+test("someone else's order shows the 404 page and the status stays the same", async () => {
+  const cookie = await loginAsTestUser();
+  const email = `test-other-order-${Date.now()}@example.com`;
+  extraEmails.push(email);
+  const registered = await fetch(`${BASE}/api/auth/register`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password: "test-password-123", fullName: "test-other" }),
+  });
+  expect(registered.status).toBe(201);
+  const [owner] = await sql<{ id: string }[]>`select id from auth.users where email = ${email}`;
+  const [order] = await sql<{ id: number; status: string }[]>`
+    insert into orders (user_id, full_name, address, postcode, city, total, status)
+    values (${owner.id}, ${"test-other-order"}, ${"Street 1"}, ${"12345"}, ${"Town"}, 100, ${"pending"})
+    returning id, status
+  `;
+  orderIds.push(Number(order.id));
+
+  const res = await get(`/orders/${order.id}`, cookie);
+  const html = await res.text();
+  expect(res.status).toBe(404);
+  expect(html).toContain("This page could not be found");
+
+  const [after] = await sql<{ status: string }[]>`select status from orders where id = ${order.id}`;
+  expect(after.status).toBe(order.status);
+});

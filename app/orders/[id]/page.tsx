@@ -1,12 +1,13 @@
 // File: app/orders/[id]/page.tsx
-// Owner: Person C (Orders)   Tickets: 13
-// The order confirmation page.
+// Owner: Orders   Tickets: 13, 22
+// The order page. It shows the order and its status, and never changes the status.
 //
 // - Server Component. Not logged in -> redirect to /login
-// - Read the order where id AND user_id match the logged-in user. No match (someone else's order, or it does not exist) -> notFound()
-// - Show number, date, delivery details, the items and the total
+// - Read the order where id AND user_id match the logged-in user. No match -> notFound()
+// - Show number, date, delivery details, the items, the total and the status
 
 import { notFound, redirect } from "next/navigation";
+import OrderStatus from "@/components/OrderStatus";
 import { getCurrentUser } from "@/lib/auth";
 import { sql } from "@/lib/db";
 import { formatDate, formatPrice } from "@/lib/format";
@@ -18,6 +19,7 @@ type Order = {
   postcode: string;
   city: string;
   total: number;
+  status: string;
   created_at: Date;
 };
 
@@ -37,7 +39,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   if (!/^\d+$/.test(id) || !Number.isSafeInteger(orderId)) notFound();
 
   const [order] = await sql<Order[]>`
-    select id, full_name, address, postcode, city, total, created_at
+    select id, full_name, address, postcode, city, total, status, created_at
     from orders
     where id = ${orderId} and user_id = ${user.id}
   `;
@@ -52,9 +54,9 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-10 md:px-12">
-      <p className="label-small">Order confirmation</p>
       <h1 className="heading mt-2 text-4xl md:text-5xl">{`Order ${Number(order.id)}`}</h1>
       <p className="mt-2 text-muted">{formatDate(new Date(order.created_at))}</p>
+      <OrderStatus status={order.status} orderId={Number(order.id)} />
 
       <section className="panel mt-8">
         <p className="label-small">Delivery details</p>
