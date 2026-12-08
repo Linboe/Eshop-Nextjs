@@ -5,13 +5,16 @@ import { addToCart } from "@/lib/cart";
 
 // variant "full": a big pink button with text (product page)
 // variant "round": a small round "+" button (on product cards)
+// soldOut: the button is off, so a sold-out product can not be added (P9)
 export default function AddToCartButton({
   productId,
   variant = "full",
+  soldOut = false,
   className = "",
 }: {
   productId: number;
   variant?: "full" | "round";
+  soldOut?: boolean;
   className?: string;
 }) {
   const [added, setAdded] = useState(false);
@@ -26,8 +29,9 @@ export default function AddToCartButton({
     return (
       <button
         onClick={handleClick}
-        aria-label="Add to cart"
-        className={`flex h-11 w-11 items-center justify-center rounded-full bg-pink text-2xl text-cocoa transition hover:brightness-95 ${className}`}
+        disabled={soldOut}
+        aria-label={soldOut ? "Sold out" : "Add to cart"}
+        className={`flex h-11 w-11 items-center justify-center rounded-full bg-pink text-2xl text-cocoa transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-40 ${className}`}
       >
         {added ? "✓" : "+"}
       </button>
@@ -35,8 +39,12 @@ export default function AddToCartButton({
   }
 
   return (
-    <button onClick={handleClick} className={`btn w-full ${className}`}>
-      {added ? "Added to cart" : "Add to cart"}
+    <button
+      onClick={handleClick}
+      disabled={soldOut}
+      className={`btn w-full disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
+    >
+      {soldOut ? "Sold out" : added ? "Added to cart" : "Add to cart"}
     </button>
   );
 }

@@ -8,6 +8,7 @@
 
 import { getCurrentUser } from "@/lib/auth";
 import { sql } from "@/lib/db";
+import { checkStock } from "@/lib/stock";
 
 type Item = { productId: number; quantity: number };
 
@@ -80,6 +81,12 @@ export async function POST(request: Request) {
       unitPrice: Number(product.price),
       quantity: item.quantity,
     });
+  }
+
+  // P9: stop the order if a product has too little stock
+  const stock = await checkStock(items);
+  if (!stock.ok) {
+    return Response.json({ error: "Not enough stock", problems: stock.problems }, { status: 409 });
   }
 
   const total = lines.reduce((sum, line) => sum + line.unitPrice * line.quantity, 0);

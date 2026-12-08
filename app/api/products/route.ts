@@ -19,7 +19,7 @@ export async function GET(request: Request) {
   }
 
   const products = await sql<Product[]>`
-    select id, name, description, material, price, category, image_url
+    select id, name, description, material, price, stock, category, image_url
     from products
     where id in ${sql(ids)}
     order by id

@@ -15,13 +15,13 @@ export default async function ProductsPage({
 
   if (category === undefined) {
     products = await sql<Product[]>`
-      select id, name, description, material, price, category, image_url
+      select id, name, description, material, price, stock, category, image_url
       from products
       order by id
     `;
   } else if (isCategory(category)) {
     products = await sql<Product[]>`
-      select id, name, description, material, price, category, image_url
+      select id, name, description, material, price, stock, category, image_url
       from products
       where category = ${category}
       order by id
@@ -31,10 +31,12 @@ export default async function ProductsPage({
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-12 md:px-12">
-      <p className="label-small">Shop</p>
-      <h1 className="heading mt-2 mb-7 text-5xl md:text-6xl">All pieces</h1>
+      <p className="label-small anim-up">Shop</p>
+      <h1 className="heading anim-up mt-2 mb-7 text-5xl md:text-6xl" style={{ animationDelay: "80ms" }}>
+        All pieces
+      </h1>
 
-      <div className="mb-10 flex flex-wrap gap-3">
+      <div className="anim-up mb-10 flex flex-wrap gap-3" style={{ animationDelay: "160ms" }}>
         <Link href="/products" className={`chip ${category === undefined ? "chip-on" : ""}`}>
           All
         </Link>
@@ -55,8 +57,8 @@ export default async function ProductsPage({
         </p>
       ) : (
         <div className="grid grid-cols-1 gap-x-7 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-          {products.map((product) => (
-            <ProductCard key={product.id} product={product} imageClass="aspect-[4/3]" />
+          {products.map((product, index) => (
+            <ProductCard key={product.id} product={product} index={index} />
           ))}
         </div>
       )}
