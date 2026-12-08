@@ -24,6 +24,11 @@ export default async function Page({ searchParams }: LoginPageProps) {
         <h1 className="heading mt-3 text-4xl">Log in</h1>
         <p className="mt-3 text-muted">Enter your email and password to continue.</p>
         <LoginForm next={redirectTo} />
+        <p className="mt-4 text-sm">
+          <Link href="/forgot-password" className="font-medium underline">
+            Forgot password?
+          </Link>
+        </p>
         <p className="mt-2 text-sm">
           New to Cozy Co?{" "}
           <Link href="/register" className="font-medium underline">
