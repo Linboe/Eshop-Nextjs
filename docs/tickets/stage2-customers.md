@@ -31,17 +31,19 @@
 
 - Check the login with `getCurrentUser()` and the id with Zod
 - Someone else's order, a missing order and an order that is not paid all give 404
-- In one SQL statement, set `confirmation_sent_at = now()` only if it is empty or more than 1 minute old. If nothing changed: 429 with `{ retryAfterSeconds }`
-- Send with `sendOrderConfirmation(orderId, "resend")`. If it fails, put the old time back and answer 502
-- Success: 200 `{ sentAt }`
+- Add `orders.confirmation_attempted_at`, separate from `confirmation_sent_at`. The former is the rate-limit reservation; the latter records when an email was actually sent
+- In one SQL statement, reserve an attempt by setting `confirmation_attempted_at = now()` only if it is empty or more than 1 minute old. If nothing changed: 429 with `{ retryAfterSeconds }`
+- Send with `sendOrderConfirmation(orderId, "resend")`. On success, set `confirmation_sent_at` and answer 200 `{ sentAt }`
+- If Resend definitively confirms it did not accept the email, release the reservation so the customer can retry immediately. If the result is uncertain (for example, a timeout or lost response), keep the reservation for one minute to avoid a possible duplicate. In either failure case, answer 502
 
 ### Acceptance criteria
-- [ ] The owner of a paid order gets 200 and `confirmation_sent_at` is updated
+- [ ] The owner of a paid order gets 200, `confirmation_sent_at` is updated, and `confirmation_attempted_at` reserves the send
 - [ ] A second try within one minute gives 429 with `retryAfterSeconds`, and no second email is sent (also with two requests at the same time)
 - [ ] Someone else's order, a missing order and an unpaid order give 404
 - [ ] Without a login the answer is 401
 - [ ] Every try uses its own idempotency key
-- [ ] If Resend is down, the answer is 502 and the customer can try again at once
+- [ ] If Resend definitively rejects the request without accepting the email, the answer is 502 and the customer can try again at once
+- [ ] If Resend's outcome is uncertain, the answer is 502 but the one-minute reservation remains, so an immediate retry gets 429
 
 ### Done when
 - [ ] Every criterion passes, checked by hand, and the tests and the build pass
