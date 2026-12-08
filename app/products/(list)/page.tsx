@@ -1,33 +1,20 @@
 import Link from "next/link";
+import Pagination from "@/components/Pagination";
 import ProductCard from "@/components/ProductCard";
-import { categories, isCategory } from "@/lib/categories";
-import { sql } from "@/lib/db";
-import type { Product } from "@/lib/types";
+import { categories } from "@/lib/categories";
+import { listProducts } from "@/lib/products";
+import { parseProductQuery, productListHref } from "@/lib/schemas/products";
 
-export default async function ProductsPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ category?: string }>;
-}) {
-  const { category } = await searchParams;
+type Params = { q?: string | string[]; category?: string | string[]; page?: string | string[] };
 
-  let products: Product[] = [];
+export default async function ProductsPage({ searchParams }: { searchParams: Promise<Params> }) {
+  const query = parseProductQuery(await searchParams);
+  const { category } = query;
 
-  if (category === undefined) {
-    products = await sql<Product[]>`
-      select id, name, description, material, price, stock, category, image_url
-      from products
-      order by id
-    `;
-  } else if (isCategory(category)) {
-    products = await sql<Product[]>`
-      select id, name, description, material, price, stock, category, image_url
-      from products
-      where category = ${category}
-      order by id
-    `;
-  }
-  // An unknown category gives an empty list, and the page shows a message.
+  // An unknown category or a bad page number shows a message, and the database is not asked
+  const list =
+    query.unknownCategory || query.page === null ? null : await listProducts({ category, page: query.page });
+  const pageMissing = query.page === null || (list !== null && list.page > list.totalPages);
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-12 md:px-12">
@@ -37,13 +24,13 @@ export default async function ProductsPage({
       </h1>
 
       <div className="anim-up mb-10 flex flex-wrap gap-3" style={{ animationDelay: "160ms" }}>
-        <Link href="/products" className={`chip ${category === undefined ? "chip-on" : ""}`}>
+        <Link href="/products" className={`chip ${!category && !query.unknownCategory ? "chip-on" : ""}`}>
           All
         </Link>
         {categories.map((c) => (
           <Link
             key={c.slug}
-            href={`/products?category=${c.slug}`}
+            href={productListHref({ category: c.slug })}
             className={`chip ${category === c.slug ? "chip-on" : ""}`}
           >
             {c.name}
@@ -51,16 +38,28 @@ export default async function ProductsPage({
         ))}
       </div>
 
-      {products.length === 0 ? (
+      {query.unknownCategory ? (
+        <p className="py-16 text-center text-muted">No products in this category</p>
+      ) : pageMissing ? (
+        <div className="py-16 text-center">
+          <p className="text-muted">This page does not exist</p>
+          <Link href={productListHref({ category })} className="btn mt-6">
+            Go to page 1
+          </Link>
+        </div>
+      ) : !list || list.products.length === 0 ? (
         <p className="py-16 text-center text-muted">
-          {category === undefined ? "No products yet" : "No products in this category"}
+          {category ? "No products in this category" : "No products yet"}
         </p>
       ) : (
-        <div className="grid grid-cols-1 gap-x-7 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-          {products.map((product, index) => (
-            <ProductCard key={product.id} product={product} index={index} />
-          ))}
-        </div>
+        <>
+          <div className="grid grid-cols-1 gap-x-7 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+            {list.products.map((product, index) => (
+              <ProductCard key={product.id} product={product} index={index} />
+            ))}
+          </div>
+          <Pagination page={list.page} totalPages={list.totalPages} category={category} />
+        </>
       )}
     </div>
   );
