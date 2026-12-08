@@ -11,6 +11,8 @@ export default defineConfig(({ mode }) => {
   return {
     test: {
       environment: "node",
+      // One test file at a time: the logout test ends every session of the test customer
+      fileParallelism: false,
     },
   };
 });
