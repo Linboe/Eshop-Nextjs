@@ -15,13 +15,13 @@ export default async function ProductsPage({
 
   if (category === undefined) {
     products = await sql<Product[]>`
-      select id, name, description, material, price, category, image_url
+      select id, name, description, material, price, stock, category, image_url
       from products
       order by id
     `;
   } else if (isCategory(category)) {
     products = await sql<Product[]>`
-      select id, name, description, material, price, category, image_url
+      select id, name, description, material, price, stock, category, image_url
       from products
       where category = ${category}
       order by id

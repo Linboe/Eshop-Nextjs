@@ -15,11 +15,14 @@ export default function ProductCard({
   imageClass?: string;
   index?: number;
 }) {
+  const soldOut = product.stock === 0;
+
   return (
     <Reveal delay={(index % 4) * 90}>
       <div className="relative transition duration-500 hover:-translate-y-1">
-        <Link href={`/products/${product.id}`} className="group block">
+        <Link href={`/products/${product.id}`} className="group relative block">
           <ProductImage product={product} className={`rounded-[28px] ${imageClass}`} />
+          {soldOut && <span className="chip chip-on absolute top-3 left-3">Sold out</span>}
           <div className="mt-4 flex items-start justify-between gap-4">
             <div>
               <div className="label-small">{categoryName(product.category)}</div>
@@ -29,8 +32,9 @@ export default function ProductCard({
           </div>
         </Link>
         {/* The button sits on top of the image, next to the link (not inside it) */}
-        <AddToCartButton productId={product.id} variant="round" className="absolute top-3 right-3" />
+        <AddToCartButton productId={product.id} variant="round" soldOut={soldOut} className="absolute top-3 right-3" />
       </div>
     </Reveal>
   );
 }
+

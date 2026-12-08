@@ -33,6 +33,7 @@ export default function CartList() {
                 {product.name}
               </Link>
               <div className="text-sm text-muted">{formatPrice(product.price)}</div>
+              {product.stock === 0 && <div className="mt-1 text-sm font-semibold text-mocha">Sold out</div>}
               <button onClick={() => removeFromCart(product.id)} className="mt-1 text-sm text-muted underline">
                 Remove
               </button>

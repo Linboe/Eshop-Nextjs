@@ -15,11 +15,13 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
   if (!/^\d+$/.test(id) || !Number.isSafeInteger(productId)) notFound();
 
   const [product] = await sql<Product[]>`
-    select id, name, description, material, price, category, image_url
+    select id, name, description, material, price, stock, category, image_url
     from products
     where id = ${productId}
   `;
   if (!product) notFound();
+
+  const soldOut = product.stock === 0;
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-10 md:px-12">
@@ -37,9 +39,10 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
             <p className="label-small">{categoryName(product.category)}</p>
             <h1 className="heading mt-2 mb-3 text-4xl md:text-5xl">{product.name}</h1>
             <p className="text-2xl font-medium">{formatPrice(product.price)}</p>
+            {soldOut && <p className="chip chip-on mt-3">Sold out</p>}
             <p className="my-6 leading-relaxed text-muted">{product.description}</p>
 
-            <AddToCartButton productId={product.id} />
+            <AddToCartButton productId={product.id} soldOut={soldOut} />
 
             <div className="mt-8 flex justify-between border-t border-line py-4 text-[15px]">
               <span className="label-small">Material</span>

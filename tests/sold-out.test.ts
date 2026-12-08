@@ -1,13 +1,37 @@
 // File: tests/sold-out.test.ts
-// Owner: Products   Stories: see docs/PRD.md   Ticket numbers: set when the tickets are written
+// Owner: Products   Stories: P9
 // Tests for sold-out products.
 //
-// - P9: a test product with stock 0 shows 'Sold out' on its page
-// - P9: POST /api/orders with that product gives 409
-// - Make your own product named test-... and remove it in afterAll
+// - P9: a test product with stock 0 shows 'Sold out' on its page, and its button is off
+// - P9: POST /api/orders with that product gives 409 (turned on when Orders calls checkStock in the checkout)
+// - The test makes its own product named test-... and removes it in afterAll
 
-import { test } from "vitest";
+import { afterAll, beforeAll, expect, test } from "vitest";
+import { sql } from "../lib/db";
+import { get } from "./helpers";
 
-test.todo("P9: a test product with stock 0 shows 'Sold out' on its page");
+let productId: number;
+
+beforeAll(async () => {
+  const [product] = await sql<{ id: number }[]>`
+    insert into products (name, description, material, price, stock, category, image_url)
+    values (${`test-sold-out-${Date.now()}`}, 'A test product', 'Test', 100, 0, 'decor', '/images/brass-vase.jpg')
+    returning id
+  `;
+  productId = product.id;
+});
+
+afterAll(async () => {
+  if (productId) await sql`delete from products where id = ${productId}`;
+});
+
+test("P9: a product with stock 0 shows 'Sold out' on its page", async () => {
+  const res = await get(`/products/${productId}`);
+  const html = await res.text();
+  expect(res.status).toBe(200);
+  expect(html).toContain("Sold out");
+  expect(html).not.toContain(">Add to cart<");
+  expect(html).toMatch(/<button[^>]*disabled/);
+});
+
 test.todo("P9: POST /api/orders with that product gives 409");
-test.todo("Make your own product named test-... and remove it in afterAll");

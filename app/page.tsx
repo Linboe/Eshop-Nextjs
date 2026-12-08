@@ -11,7 +11,7 @@ import type { Product } from "@/lib/types";
 
 export default async function HomePage() {
   const featured = await sql<Product[]>`
-    select id, name, description, material, price, category, image_url
+    select id, name, description, material, price, stock, category, image_url
     from products
     order by id
     limit 4

@@ -3,11 +3,9 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import CardPreview from "@/components/CardPreview";
 import CheckoutSteps from "@/components/CheckoutSteps";
 import ProductImage from "@/components/ProductImage";
 import { clearCart } from "@/lib/cart";
-import { checkCard, formatCardNumber, formatExpiry, type CardErrors } from "@/lib/card";
 import { formatPrice } from "@/lib/format";
 import { useCartProducts } from "@/lib/useCartProducts";
 
@@ -28,8 +26,6 @@ export default function CheckoutForm() {
   // Step 1 is the delivery details, step 2 is the payment.
   const [step, setStep] = useState<1 | 2>(1);
   const [delivery, setDelivery] = useState({ fullName: "", address: "", postcode: "", city: "" });
-  const [card, setCard] = useState({ number: "", name: "", expiry: "", cvc: "" });
-  const [cardErrors, setCardErrors] = useState<CardErrors>({});
   const [error, setError] = useState("");
   const [paying, setPaying] = useState(false);
 
@@ -51,16 +47,7 @@ export default function CheckoutForm() {
   async function pay(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
-
-    const errors = checkCard(card);
-    setCardErrors(errors);
-    if (Object.keys(errors).length > 0) return;
-
     setPaying(true);
-
-    // This is a demo: we only pretend to process the payment.
-    // The card details stay in this component. They are never sent to the server or saved.
-    await new Promise((resolve) => setTimeout(resolve, 1200));
 
     const res = await fetch("/api/orders", {
       method: "POST",
@@ -126,8 +113,6 @@ export default function CheckoutForm() {
           </form>
         ) : (
           <div key="payment" className="anim-up space-y-6">
-            <CardPreview number={card.number} name={card.name} expiry={card.expiry} />
-
             <form id="payment-form" onSubmit={pay} className="panel">
               <div className="mb-6 flex items-start justify-between gap-4">
                 <div>
@@ -141,50 +126,8 @@ export default function CheckoutForm() {
                 </button>
               </div>
 
-              <Field label="Card number" error={cardErrors.number}>
-                <input
-                  value={card.number}
-                  onChange={(event) => setCard({ ...card, number: formatCardNumber(event.target.value) })}
-                  inputMode="numeric"
-                  autoComplete="off"
-                  placeholder="1234 5678 9012 3456"
-                  className="input"
-                />
-              </Field>
-              <Field label="Name on card" error={cardErrors.name}>
-                <input
-                  value={card.name}
-                  onChange={(event) => setCard({ ...card, name: event.target.value })}
-                  autoComplete="off"
-                  className="input"
-                />
-              </Field>
-              <div className="grid gap-x-4 sm:grid-cols-2">
-                <Field label="Expiry date" error={cardErrors.expiry}>
-                  <input
-                    value={card.expiry}
-                    onChange={(event) => setCard({ ...card, expiry: formatExpiry(event.target.value) })}
-                    inputMode="numeric"
-                    autoComplete="off"
-                    placeholder="MM/YY"
-                    className="input"
-                  />
-                </Field>
-                <Field label="Security code" error={cardErrors.cvc}>
-                  <input
-                    value={card.cvc}
-                    onChange={(event) => setCard({ ...card, cvc: event.target.value.replace(/\D/g, "").slice(0, 4) })}
-                    inputMode="numeric"
-                    autoComplete="off"
-                    placeholder="123"
-                    className="input"
-                  />
-                </Field>
-              </div>
-
               <p className="rounded-2xl bg-sand-dark px-4 py-3 text-sm text-muted">
-                This is a demo. No real payment is made, and your card details are never sent or saved. Test card:
-                4242 4242 4242 4242, any future date and any 3 digits.
+                {`Clicking "Pay" places the order. The payment with Stripe is added in stage 2.`}
               </p>
               {error && <p className="mt-4 text-sm text-red-700 dark:text-red-300">{error}</p>}
             </form>
