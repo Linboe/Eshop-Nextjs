@@ -8,5 +8,10 @@
 // - A search key for searching and an admin key for writing. Both only on the server, never NEXT_PUBLIC_
 // - A time limit on every call (about 3 seconds). If Algolia is down, throw a SearchUnavailableError that the pages can show as a message
 // - Use relative imports only, so a Node script can import this file
+//
+// The products ticket fills in the real search update. Until then the call fails, and the webhook logs it.
 
-export {};
+export async function updateSearchStock(stock: { productId: number; stock: number }[]) {
+  void stock;
+  throw new Error("Search is not built yet");
+}

@@ -4,8 +4,10 @@
 //
 // - createPendingOrder(userId, delivery, items) saves the order and its items as pending, with prices from the database
 // - cancelOrder(orderId) sets a pending order to cancelled
+// - markOrderPaid(orderId) sets a pending order to paid and lowers the stock, in one transaction
 
 import { sql } from "@/lib/db";
+import { decrementStock, NotEnoughStockError } from "@/lib/stock";
 
 type Delivery = { fullName: string; address: string; postcode: string; city: string };
 type Item = { productId: number; quantity: number };
@@ -49,4 +51,32 @@ export async function createPendingOrder(userId: string, delivery: Delivery, ite
 
 export async function cancelOrder(orderId: number) {
   await sql`update orders set status = ${"cancelled"} where id = ${orderId} and status = ${"pending"}`;
+}
+
+// Returns paid with the new stock, already-processed, or out-of-stock.
+// Out of stock rolls the transaction back, so the order stays pending.
+export async function markOrderPaid(orderId: number) {
+  try {
+    return await sql.begin(async (tx) => {
+      const [order] = await tx<{ id: number }[]>`
+        update orders
+        set status = ${"paid"}, paid_at = now()
+        where id = ${orderId} and status = ${"pending"}
+        returning id
+      `;
+      if (!order) return { status: "already-processed" as const };
+
+      const items = await tx<{ product_id: number; quantity: number }[]>`
+        select product_id, quantity from order_items where order_id = ${orderId}
+      `;
+      const stock = await decrementStock(
+        tx,
+        items.map((item) => ({ productId: Number(item.product_id), quantity: item.quantity })),
+      );
+      return { status: "paid" as const, stock };
+    });
+  } catch (error) {
+    if (error instanceof NotEnoughStockError) return { status: "out-of-stock" as const };
+    throw error;
+  }
 }

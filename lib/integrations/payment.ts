@@ -7,6 +7,9 @@
 // - client_reference_id is the order number. An idempotency key stops a second session for the same order
 // - Refuse to start unless STRIPE_SECRET_KEY starts with sk_test_
 // - A time limit of 10 seconds. If Stripe is down, throw PaymentUnavailableError
+// - verifyWebhook(rawBody, header) checks Stripe's signature. A bad or missing signature throws
+
+import { createHmac, timingSafeEqual } from "node:crypto";
 
 const MESSAGE = "Payment is unavailable right now, please try again";
 
@@ -67,4 +70,41 @@ export async function createCheckoutSession({
   const data: { id?: unknown; url?: unknown } = await res.json();
   if (typeof data.id !== "string" || typeof data.url !== "string") throw new PaymentUnavailableError();
   return { url: data.url, sessionId: data.id };
+}
+
+// Stripe signs the raw body. The header looks like t=<unix time>,v1=<hex>.
+export function verifyWebhook(rawBody: string, header: string | null) {
+  const secret = process.env.STRIPE_WEBHOOK_SECRET ?? "";
+  if (!header || !secret) throw new Error("Invalid signature");
+
+  const parts = new Map<string, string[]>();
+  for (const piece of header.split(",")) {
+    const [key, value] = piece.split("=");
+    if (!key || !value) continue;
+    const list = parts.get(key) ?? [];
+    list.push(value);
+    parts.set(key, list);
+  }
+
+  const timestamp = parts.get("t")?.[0];
+  const signatures = parts.get("v1") ?? [];
+  if (!timestamp || signatures.length === 0) throw new Error("Invalid signature");
+
+  const age = Math.abs(Date.now() / 1000 - Number(timestamp));
+  if (!Number.isFinite(age) || age > 5 * 60) throw new Error("Invalid signature");
+
+  const expected = createHmac("sha256", secret).update(`${timestamp}.${rawBody}`).digest("hex");
+  const expectedBuffer = Buffer.from(expected);
+  const matches = signatures.some((signature) => {
+    const actual = Buffer.from(signature);
+    return actual.length === expectedBuffer.length && timingSafeEqual(actual, expectedBuffer);
+  });
+  if (!matches) throw new Error("Invalid signature");
+
+  const event = JSON.parse(rawBody) as {
+    type?: unknown;
+    data?: { object?: { client_reference_id?: unknown } };
+  };
+  if (typeof event.type !== "string" || !event.data?.object) throw new Error("Invalid signature");
+  return { type: event.type, data: { object: event.data.object } };
 }
