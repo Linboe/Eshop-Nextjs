@@ -59,3 +59,7 @@ Copy `.env.example` to `.env` and fill in the values. Never commit `.env`, and n
 2. API Keys: create a key and copy it to `RESEND_API_KEY`
 3. Set `RESEND_FROM=Cozy Co <onboarding@resend.dev>`
 4. For tests, set `EMAIL_TEST_RECIPIENT=delivered@resend.dev`. Without our own domain Resend only sends to the account's own address, so remove this line before the demo
+
+### Forgot password (Supabase)
+1. Authentication > URL Configuration: Site URL `http://localhost:3000` (the Vercel address in production). Add `http://localhost:3000/auth/confirm**` to Redirect URLs. The link only works in the same browser that asked for the email
+3. The built-in email of Supabase only sends a few emails per hour. That is enough for tests and the demo
