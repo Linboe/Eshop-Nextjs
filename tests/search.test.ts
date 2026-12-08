@@ -1,6 +1,7 @@
 // File: tests/search.test.ts
 // Owner: Products   Stories: P6, P7
 // Tests for the paging (ticket 19) and the search (ticket 20).
+// - P6: search finds a product, no matches, a too long search word, search together with category and page
 //
 // - P7: 6 products per page, ?page=2 shows the next products, "Page 1 of N"
 // - P7: Previous is off on page 1, Next is off on the last page
@@ -93,5 +94,42 @@ test("the URL check accepts good values and refuses bad ones", () => {
   expect(parseProductQuery({ q: "x".repeat(101) }).qTooLong).toBe(true);
 });
 
-test.todo("P6: ?q= shows matching products, and a search with no matches shows the message (ticket 20)");
-test.todo("P6 and P7 together: search, category and page in the same URL (ticket 20)");
+// P6 needs the products in Algolia: run npm run index-products first
+
+test("P6: searching for a product name shows that product", async () => {
+  const [product] = await sql<{ name: string; category: string }[]>`
+    select name, category from products where name not like 'test-%' order by id limit 1
+  `;
+  const res = await get(`/products?q=${encodeURIComponent(product.name)}`);
+  const html = await res.text();
+  expect(res.status).toBe(200);
+  expect(html).toContain(product.name);
+  expect(html).toContain("Results for");
+});
+
+test("P6: a search with no matches shows the message", async () => {
+  const res = await get("/products?q=zzqqxxnomatch");
+  const html = await res.text();
+  expect(res.status).toBe(200);
+  expect(html).toContain("No products match your search");
+});
+
+test("P6: a search word over 100 characters shows a message and does not crash", async () => {
+  const res = await get(`/products?q=${"a".repeat(101)}`);
+  const html = await res.text();
+  expect(res.status).toBe(200);
+  expect(html).toContain("Your search is too long");
+});
+
+test("P6 and P7 together: search, category and page in the same URL", async () => {
+  const [product] = await sql<{ name: string; category: string }[]>`
+    select name, category from products where name not like 'test-%' order by id limit 1
+  `;
+  const res = await get(
+    `/products?q=${encodeURIComponent(product.name)}&category=${product.category}&page=1`,
+  );
+  const html = await res.text();
+  expect(res.status).toBe(200);
+  expect(html).toContain(product.name);
+  expect(html).toContain("Page 1 of");
+});
