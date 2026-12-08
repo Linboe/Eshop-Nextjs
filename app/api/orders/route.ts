@@ -4,7 +4,7 @@
 //
 // - Not logged in (getCurrentUser) -> 401. Empty field -> 400 "Please fill in all fields". Empty cart or unknown product -> 400
 // - Read the prices from the database. NEVER trust a price from the browser
-// - Save the order and its items together with sql.begin, then answer 201 { id }
+// - Save the order as pending, before payment, and its items together with sql.begin, then answer 201 { id }
 
 import { getCurrentUser } from "@/lib/auth";
 import { sql } from "@/lib/db";
@@ -85,8 +85,8 @@ export async function POST(request: Request) {
   const total = lines.reduce((sum, line) => sum + line.unitPrice * line.quantity, 0);
   const id = await sql.begin(async (tx) => {
     const [order] = await tx<{ id: number }[]>`
-      insert into orders (user_id, full_name, address, postcode, city, total)
-      values (${user.id}, ${fullName}, ${address}, ${postcode}, ${city}, ${total})
+      insert into orders (user_id, full_name, address, postcode, city, total, status)
+      values (${user.id}, ${fullName}, ${address}, ${postcode}, ${city}, ${total}, ${"pending"})
       returning id
     `;
     for (const line of lines) {

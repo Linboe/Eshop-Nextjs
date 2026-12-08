@@ -3,7 +3,7 @@
 // Integration tests for orders.
 //
 // - Ticket 11: /checkout redirects when logged out, and returns 200 for the test customer
-// - Logged in: POST /api/orders -> 201 and the saved total = price from the database x quantity
+// - Logged in: POST /api/orders -> 201, status pending, and the saved total = price from the database x quantity
 // - No login -> 401. An empty field -> 400
 // - /orders/[id] shows the order; /orders/999999999 gives 404; /profile shows the order number
 // - Name the orders test-... and remove them in afterAll
@@ -86,10 +86,11 @@ test("the test customer can place an order", async () => {
   const body = await res.json();
   orderIds.push(Number(body.id));
 
-  const [saved] = await sql<{ total: number }[]>`
-    select total from orders where id = ${body.id}
+  const [saved] = await sql<{ total: number; status: string }[]>`
+    select total, status from orders where id = ${body.id}
   `;
   expect(Number(saved.total)).toBe(Number(product.price) * quantity);
+  expect(saved.status).toBe("pending");
 });
 
 test("the order page shows the test customer's order", async () => {
