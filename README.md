@@ -50,7 +50,7 @@ Copy `.env.example` to `.env` and fill in the values. Never commit `.env`, and n
 ### Stripe (payment, Orders)
 1. Make an account at stripe.com and stay in **test mode**
 2. Developers > API keys: copy the secret key (it starts with `sk_test_`) to `STRIPE_SECRET_KEY`
-3. Install the Stripe CLI and run `stripe listen --forward-to localhost:3000/api/webhooks/stripe`. Copy the `whsec_...` it prints to `STRIPE_WEBHOOK_SECRET`
+3. Install the Stripe CLI and run `stripe listen --events checkout.session.completed,checkout.session.expired --forward-to localhost:3000/api/webhooks/stripe`. Copy the `whsec_...` it prints to `STRIPE_WEBHOOK_SECRET`
 4. Test card: 4242 4242 4242 4242, any future date, any 3 digits
 5. On Vercel, add a webhook in the Stripe dashboard that points to the Vercel address. It has its own `STRIPE_WEBHOOK_SECRET`
 
