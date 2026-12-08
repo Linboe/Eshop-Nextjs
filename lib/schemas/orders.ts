@@ -1,8 +1,23 @@
 // File: lib/schemas/orders.ts
-// Owner: Orders   Stories: see docs/PRD.md   Ticket numbers: set when the tickets are written
-// Zod schemas for checkout and for the Stripe webhook.
+// Owner: Orders   Stories: O2   Ticket: 21
+// Zod schema for the checkout body.
 //
-// - Checkout body: fullName, address, postcode and city (not empty), and items: a list with at least 1 item of { productId: whole number, quantity: 1 to 99 }
-// - The parts of the Stripe event you use (type, the order number in client_reference_id, payment_intent), checked after the signature is verified
+// - fullName, address, postcode and city are not empty
+// - items: at least 1 item of { productId: whole number, quantity: 1 to 99 }
 
-export {};
+import { z } from "zod";
+
+export const checkoutBody = z.object({
+  fullName: z.string().trim().min(1),
+  address: z.string().trim().min(1),
+  postcode: z.string().trim().min(1),
+  city: z.string().trim().min(1),
+  items: z
+    .array(
+      z.object({
+        productId: z.number().int().positive(),
+        quantity: z.number().int().min(1).max(99),
+      }),
+    )
+    .min(1),
+});
