@@ -4,4 +4,6 @@
 //
 // - The order id in the URL: a whole number above 0
 
-export {};
+import { z } from "zod";
+
+export const orderIdSchema = z.coerce.number().int().positive();

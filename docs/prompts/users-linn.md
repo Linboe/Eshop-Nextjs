@@ -35,3 +35,49 @@
     from auth.users
     where email = '<TEST_USER_EMAIL>'
     on conflict (id) do nothing;
+
+    ## Ticket 10: Profile page
+
+**STAGE 2 - CUSTOMERS**
+
+## Ticket 25: Send the order confirmation
+
+> /implement ticket 25
+
+**The answer:** The full test gave time-out failures.
+• Checkout (4): empty delivery validation, valid order creation, paid/cancelled order display, and someone else’s order — each timed out at 5 seconds.
+• Orders (2): order page display and order history — timed out at 5 seconds.
+• Sold-out (2): one test timed out at 5 seconds; another expected no order but found one with ID 403.
+
+**Changes:** Apply only two test-harness changes: isolate the sold-out order assertion by fixture name, and give network-backed integration tests a 15-second default limit.
+
+note: started a whole new branch and redid everything beacuse of problems in earliery branch due to other tasks not being done yet.
+
+## Ticket 26: The resend route
+
+> /implement ticket 26
+
+**The answer:** went ok. The main challenge was testing Resend failures deterministically through the real Route Handler, rather than mocking internal code. That required a server-only Resend URL override and a local stub; the existing Next dev server also had to be restarted temporarily because Next wouldn’t allow a second dev server for the same worktree.
+
+The failure handling itself was already implemented—the gap was proving it worked. The new tests cover both paths, and the full suite passed
+
+**Changes:** I added a server-only RESEND_API_URL override, defaulting to Resend’s normal endpoint. For the integration run, Next was started with that URL pointing to http://127.0.0.1:4173/emails; the Vitest file starts a local HTTP stub there, so requests still go through the real resend route without reaching Resend.
+
+The stub returns 422 then 200 for the definitive-rejection test, and 503 for the uncertain-outcome test. The tests check the HTTP responses, database reservation timestamps, and stub request count. I also temporarily broke the rejection-release logic and confirmed its test failed, then restored it and reran the suite successfully.
+
+Can not confirm by hand beacuse my order payments stay at "pending" so I can't see if I get an confirmation.
+
+## Ticket 27: The "Send again" button
+
+> /implement ticket 27
+
+**The answer:** went well. but problems with stripe, could not check manually.
+
+**Changes:** teacher helped with connection to stripe and then it worked!
+
+
+
+
+
+
+
