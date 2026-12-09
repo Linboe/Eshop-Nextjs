@@ -13,16 +13,16 @@
 - Success goes to `/orders/[id]`, cancel goes back to `/cart` with the cart untouched
 
 ### Acceptance criteria
-- [ ] A valid order gives 201, a pending order with its items, and a Stripe url
-- [ ] The saved prices and total are the ones in the database, even if the browser sends other numbers
-- [ ] Without a login the answer is 401, an empty field gives 400 "Please fill in all fields", and not enough stock gives 409
-- [ ] The test card 4242 4242 4242 4242 at Stripe leads to `/orders/[id]`
-- [ ] Cancelling at Stripe leads to `/cart`, and all items are still there
-- [ ] With a key that does not start with `sk_test_`, "Pay" shows "Payment is unavailable right now, please try again" and starts no payment
-- [ ] If Stripe is down, the order is `cancelled` and the customer sees the same message
+- [x] A valid order gives 201, a pending order with its items, and a Stripe url
+- [x] The saved prices and total are the ones in the database, even if the browser sends other numbers
+- [x] Without a login the answer is 401, an empty field gives 400 "Please fill in all fields", and not enough stock gives 409
+- [x] The test card 4242 4242 4242 4242 at Stripe leads to `/orders/[id]`
+- [x] Cancelling at Stripe leads to `/cart`, and all items are still there
+- [x] With a key that does not start with `sk_test_`, "Pay" shows "Payment is unavailable right now, please try again" and starts no payment
+- [x] If Stripe is down, the order is `cancelled` and the customer sees the same message
 
 ### Done when
-- [ ] Every criterion passes, checked by hand, and the tests and the build pass
+- [x] Every criterion passes, checked by hand, and the tests and the build pass
   (`tests/checkout.test.ts`; the card payment is checked by hand in the browser)
 
 ## 22: Order status page and order history
@@ -36,15 +36,15 @@
 - `components/OrderHistory.tsx` shows the status (pending, paid, cancelled). Paid orders get the "Send again" button from ticket 27
 
 ### Acceptance criteria
-- [ ] The page shows order number, date, delivery details, items, total and status
-- [ ] A pending order shows "We are confirming your payment", and after 30 seconds "Still confirming, check your order history later"
-- [ ] A paid order empties the cart, and a cancelled order does not
-- [ ] Someone else's order, and an order that does not exist, show the 404 page
-- [ ] Opening the page never changes the status (checked in the database before and after)
-- [ ] The order history lists orders newest first with status, and shows "No orders yet" when there are none
+- [x] The page shows order number, date, delivery details, items, total and status
+- [x] A pending order shows "We are confirming your payment", and after 30 seconds "Still confirming, check your order history later"
+- [x] A paid order empties the cart, and a cancelled order does not
+- [x] Someone else's order, and an order that does not exist, show the 404 page
+- [x] Opening the page never changes the status (checked in the database before and after)
+- [x] The order history lists orders newest first with status, and shows "No orders yet" when there are none
 
 ### Done when
-- [ ] Every criterion passes, checked by hand, and the tests and the build pass
+- [x] Every criterion passes, checked by hand, and the tests and the build pass
 
 ## 23: The payment webhook
 **Owner:** Orders   **User stories:** O6, P10, C1   **Blocked by:** 21, 17, 18, 25
@@ -61,15 +61,15 @@
 `markOrderPaid` returns `{ status: "paid", stock }`, `{ status: "already-processed" }` or `{ status: "out-of-stock" }`.
 
 ### Acceptance criteria
-- [ ] A wrong or missing signature gives 400 and changes nothing
-- [ ] A signed completed event sets the pending order to `paid`, sets `paid_at`, and lowers the stock
-- [ ] The same event sent twice changes the order once: one stock decrease, one email, one search update
-- [ ] If the email fails, the order stays `paid`, the search update still runs, and the answer is 200
-- [ ] If the search update fails, the order stays `paid` and the answer is 200
-- [ ] If the transaction fails, the answer is 500 and nothing is half saved
+- [x] A wrong or missing signature gives 400 and changes nothing
+- [x] A signed completed event sets the pending order to `paid`, sets `paid_at`, and lowers the stock
+- [x] The same event sent twice changes the order once: one stock decrease, one email, one search update
+- [x] If the email fails, the order stays `paid`, the search update still runs, and the answer is 200
+- [x] If the search update fails, the order stays `paid` and the answer is 200
+- [x] If the transaction fails, the answer is 500 and nothing is half saved
 
 ### Done when
-- [ ] Every criterion passes, checked by hand, and the tests and the build pass
+- [x] Every criterion passes, checked by hand, and the tests and the build pass
   (`tests/webhook.test.ts`; the tests sign their own events with `STRIPE_WEBHOOK_SECRET`)
 
 ## 24: Expired payments and products that run out
@@ -83,11 +83,11 @@ Two more cases in the webhook.
 - If the refund fails, the error is logged so someone can refund by hand
 
 ### Acceptance criteria
-- [ ] An expired event cancels a pending order and never changes a paid order
-- [ ] When the stock is too low, the order is `cancelled`, the stock is unchanged, and the answer is 200
-- [ ] In that case no email and no search update is sent
-- [ ] A failed refund is logged and the answer is still 200
+- [x] An expired event cancels a pending order and never changes a paid order
+- [x] When the stock is too low, the order is `cancelled`, the stock is unchanged, and the answer is 200
+- [x] In that case no email and no search update is sent
+- [x] A failed refund is logged and the answer is still 200
 
 ### Done when
-- [ ] Every criterion passes, checked by hand, and the tests and the build pass
+- [x] Every criterion passes, checked by hand, and the tests and the build pass
   (the refund itself is checked by hand in the Stripe dashboard)

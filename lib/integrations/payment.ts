@@ -1,5 +1,5 @@
 // File: lib/integrations/payment.ts
-// Owner: Orders   Stories: O2, O5   Ticket: 21
+// Owner: Orders   Stories: O2, O5, O8   Ticket: 21, 24
 // All code that talks to Stripe. No other file imports stripe.
 //
 // - createCheckoutSession({ orderId, items, customerEmail }) returns { url, sessionId }
@@ -8,6 +8,7 @@
 // - Refuse to start unless STRIPE_SECRET_KEY starts with sk_test_
 // - A time limit of 10 seconds. If Stripe is down, throw PaymentUnavailableError
 // - verifyWebhook(rawBody, header) checks Stripe's signature. A bad or missing signature throws
+// - refundPayment(paymentIntentId) refunds a finished payment. It throws if Stripe refuses
 
 import { createHmac, timingSafeEqual } from "node:crypto";
 
@@ -72,6 +73,32 @@ export async function createCheckoutSession({
   return { url: data.url, sessionId: data.id };
 }
 
+// Sends the money back for one payment. Throws when Stripe does not refund it.
+export async function refundPayment(paymentIntentId: string) {
+  const secret = process.env.STRIPE_SECRET_KEY ?? "";
+  if (!secret.startsWith("sk_test_")) throw new Error("Refund failed");
+
+  const params = new URLSearchParams();
+  params.set("payment_intent", paymentIntentId);
+
+  let res: Response;
+  try {
+    res = await fetch("https://api.stripe.com/v1/refunds", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${secret}`,
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      body: params,
+      signal: AbortSignal.timeout(10_000),
+    });
+  } catch {
+    throw new Error("Refund failed");
+  }
+
+  if (!res.ok) throw new Error("Refund failed");
+}
+
 // Stripe signs the raw body. The header looks like t=<unix time>,v1=<hex>.
 export function verifyWebhook(rawBody: string, header: string | null) {
   const secret = process.env.STRIPE_WEBHOOK_SECRET ?? "";
@@ -103,7 +130,7 @@ export function verifyWebhook(rawBody: string, header: string | null) {
 
   const event = JSON.parse(rawBody) as {
     type?: unknown;
-    data?: { object?: { client_reference_id?: unknown } };
+    data?: { object?: { client_reference_id?: unknown; payment_intent?: unknown } };
   };
   if (typeof event.type !== "string" || !event.data?.object) throw new Error("Invalid signature");
   return { type: event.type, data: { object: event.data.object } };
