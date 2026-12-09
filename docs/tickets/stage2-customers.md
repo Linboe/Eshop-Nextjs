@@ -20,7 +20,7 @@
 - [x] If Resend is down or takes longer than 8 seconds, `EmailUnavailableError` is thrown and the caller can log it
 
 ### Done when
-- [ ] Every criterion passes, checked by hand, and the tests and the build pass
+- [x] Every criterion passes, checked by hand, and the tests and the build pass
   (`tests/confirmation-email.test.ts` with `EMAIL_TEST_RECIPIENT=delivered@resend.dev`; remove it before the demo)
 
 ## 26: The resend route
@@ -37,13 +37,13 @@
 - If Resend definitively confirms it did not accept the email, release the reservation so the customer can retry immediately. If the result is uncertain (for example, a timeout or lost response), keep the reservation for one minute to avoid a possible duplicate. In either failure case, answer 502
 
 ### Acceptance criteria
-- [ ] The owner of a paid order gets 200, `confirmation_sent_at` is updated, and `confirmation_attempted_at` reserves the send
-- [ ] A second try within one minute gives 429 with `retryAfterSeconds`, and no second email is sent (also with two requests at the same time)
-- [ ] Someone else's order, a missing order and an unpaid order give 404
-- [ ] Without a login the answer is 401
-- [ ] Every try uses its own idempotency key
-- [ ] If Resend definitively rejects the request without accepting the email, the answer is 502 and the customer can try again at once
-- [ ] If Resend's outcome is uncertain, the answer is 502 but the one-minute reservation remains, so an immediate retry gets 429
+- [x] The owner of a paid order gets 200, `confirmation_sent_at` is updated, and `confirmation_attempted_at` reserves the send
+- [x] A second try within one minute gives 429 with `retryAfterSeconds`, and no second email is sent (also with two requests at the same time)
+- [x] Someone else's order, a missing order and an unpaid order give 404
+- [x] Without a login the answer is 401
+- [x] Every try uses its own idempotency key
+- [x] If Resend definitively rejects the request without accepting the email, the answer is 502 and the customer can try again at once
+- [x] If Resend's outcome is uncertain, the answer is 502 but the one-minute reservation remains, so an immediate retry gets 429
 
 ### Done when
 - [ ] Every criterion passes, checked by hand, and the tests and the build pass

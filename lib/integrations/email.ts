@@ -33,7 +33,7 @@ export async function sendOrderConfirmation(orderId: number, kind: ConfirmationK
 
   let response: Response;
   try {
-    response = await fetch("https://api.resend.com/emails", {
+    response = await fetch(process.env.RESEND_API_URL || "https://api.resend.com/emails", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${apiKey}`,
@@ -53,6 +53,10 @@ export async function sendOrderConfirmation(orderId: number, kind: ConfirmationK
     throw new EmailUnavailableError("Resend did not respond", "uncertain");
   }
 
-  if (!response.ok) throw new EmailUnavailableError("Resend rejected the email", "rejected");
+  if (!response.ok) {
+    const outcome =
+      response.status === 408 || response.status >= 500 ? "uncertain" : "rejected";
+    throw new EmailUnavailableError(`Resend returned HTTP ${response.status}`, outcome);
+  }
   await sql`update orders set confirmation_sent_at = now() where id = ${orderId}`;
 }

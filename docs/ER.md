@@ -39,6 +39,7 @@ erDiagram
         text stripe_session_id
         timestamptz paid_at
         timestamptz confirmation_sent_at
+        timestamptz confirmation_attempted_at
         timestamptz created_at
     }
     ORDER_ITEMS {
@@ -63,7 +64,8 @@ erDiagram
 - A pending order becomes `paid` (the webhook, `checkout.session.completed`) or `cancelled` (the webhook, `checkout.session.expired`, a refused payment start, or a product that ran out). A paid order never changes status again
 - `orders.stripe_session_id` is unique. It is empty until the Stripe session has been made. The webhook finds the order from the order number sent to Stripe, not from this column
 - `orders.paid_at` is set at the same moment as the status becomes `paid`
-- `orders.confirmation_sent_at` is the last time a confirmation email was sent (automatic or from "Send again"). It is empty if no email has been sent. A new email is only allowed when it is empty or more than one minute old
+- `orders.confirmation_sent_at` is the last time a confirmation email was sent (automatic or from "Send again"). It is empty if no email has been sent
+- `orders.confirmation_attempted_at` reserves a "Send again" attempt. A new attempt is only allowed when it is empty or more than one minute old. It stays set when the email outcome is uncertain and is cleared when Resend confirms it rejected the email
 - `profiles.id` is the same value as `auth.users.id`, so each user has at most one profile
 - On delete: deleting a user deletes their profile and their orders, deleting an order deletes its items, and a product that has been ordered cannot be deleted (`order_items.product_id` restricts)
 - `order_items.product_name` and `unit_price` are copied from the product when the order is made, so an old order keeps its name and price if the product changes later

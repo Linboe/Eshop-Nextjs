@@ -61,6 +61,15 @@ note: started a whole new branch and redid everything beacuse of problems in ear
 
 **Changes:** 
 
+## Ticket 27: The "Send again" button
+
+> /implement ticket 27
+
+**The answer:** 
+
+**Changes:** 
+
+
 
 
 
