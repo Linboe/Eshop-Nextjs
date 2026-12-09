@@ -71,9 +71,9 @@ Can not confirm by hand beacuse my order payments stay at "pending" so I can't s
 
 > /implement ticket 27
 
-**The answer:** went well. Btn works on other confirmed orders but since someone else did it I do not see the sent email confirmation in resend. 
+**The answer:** went well. but problems with stripe, could not check manually.
 
-**Changes:** 
+**Changes:** teacher helped with connection to stripe and then it worked!
 
 
 

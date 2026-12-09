@@ -46,7 +46,7 @@
 - [x] If Resend's outcome is uncertain, the answer is 502 but the one-minute reservation remains, so an immediate retry gets 429
 
 ### Done when
-- [ ] Every criterion passes, checked by hand, and the tests and the build pass
+- [x] Every criterion passes, checked by hand, and the tests and the build pass
 
 ## 27: The "Send again" button
 **Owner:** Customers   **User stories:** C2   **Blocked by:** 26, 22
@@ -65,4 +65,4 @@
 - [x] When the email service is down, the page shows "We could not send the email right now" and does not crash
 
 ### Done when
-- [ ] Every criterion passes, checked by hand, and the tests and the build pass
+- [x] Every criterion passes, checked by hand, and the tests and the build pass
