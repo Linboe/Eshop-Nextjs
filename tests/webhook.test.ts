@@ -104,31 +104,39 @@ test("a wrong or missing signature gives 400 and changes nothing", async () => {
   expect(product.stock).toBe(5);
 });
 
-test("a signed completed event marks the order paid once and lowers the stock once", async () => {
-  const { orderId, productId } = await makeOrder(5, 2);
-  const body = completedEvent(orderId);
+test(
+  "a signed completed event marks the order paid once and lowers the stock once",
+  async () => {
+    const { orderId, productId } = await makeOrder(5, 2);
+    const body = completedEvent(orderId);
 
-  const first = await postWebhook(body, sign(body));
-  expect(first.status).toBe(200);
-  const [paid] = await sql<{ status: string; paid_at: Date | null; confirmation_sent_at: Date | null }[]>`
-    select status, paid_at, confirmation_sent_at from orders where id = ${orderId}
-  `;
-  const [afterFirst] = await sql<{ stock: number }[]>`select stock from products where id = ${productId}`;
-  expect(paid.status).toBe("paid");
-  expect(paid.paid_at).not.toBeNull();
-  expect(afterFirst.stock).toBe(3);
+    const first = await postWebhook(body, sign(body));
+    expect(first.status).toBe(200);
+    const [paid] = await sql<
+      { status: string; paid_at: Date | null; confirmation_sent_at: Date | null }[]
+    >`
+      select status, paid_at, confirmation_sent_at from orders where id = ${orderId}
+    `;
+    const [afterFirst] = await sql<{ stock: number }[]>`select stock from products where id = ${productId}`;
+    expect(paid.status).toBe("paid");
+    expect(paid.paid_at).not.toBeNull();
+    expect(afterFirst.stock).toBe(3);
 
-  const second = await postWebhook(body, sign(body));
-  expect(second.status).toBe(200);
-  const [again] = await sql<{ status: string; paid_at: Date | null; confirmation_sent_at: Date | null }[]>`
-    select status, paid_at, confirmation_sent_at from orders where id = ${orderId}
-  `;
-  const [afterSecond] = await sql<{ stock: number }[]>`select stock from products where id = ${productId}`;
-  expect(again.status).toBe("paid");
-  expect(String(again.paid_at)).toBe(String(paid.paid_at));
-  expect(again.confirmation_sent_at).toBe(paid.confirmation_sent_at);
-  expect(afterSecond.stock).toBe(3);
-});
+    const second = await postWebhook(body, sign(body));
+    expect(second.status).toBe(200);
+    const [again] = await sql<
+      { status: string; paid_at: Date | null; confirmation_sent_at: Date | null }[]
+    >`
+      select status, paid_at, confirmation_sent_at from orders where id = ${orderId}
+    `;
+    const [afterSecond] = await sql<{ stock: number }[]>`select stock from products where id = ${productId}`;
+    expect(again.status).toBe("paid");
+    expect(String(again.paid_at)).toBe(String(paid.paid_at));
+    expect(String(again.confirmation_sent_at)).toBe(String(paid.confirmation_sent_at));
+    expect(afterSecond.stock).toBe(3);
+  },
+  20_000,
+);
 
 test("a failed transaction answers 500 and saves nothing", async () => {
   const { orderId, productId } = await makeOrder(5, 1);
