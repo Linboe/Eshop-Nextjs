@@ -31,7 +31,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
 
       <div className="grid gap-10 lg:grid-cols-[1.15fr_1fr]">
         <div className="anim-up">
-          <ProductImage product={product} className="aspect-[4/5] rounded-[28px]" />
+          <ProductImage product={product} className="aspect-[4/5] rounded-[28px]" eager />
         </div>
 
         <div className="anim-up lg:sticky lg:top-8 lg:self-start" style={{ animationDelay: "150ms" }}>
