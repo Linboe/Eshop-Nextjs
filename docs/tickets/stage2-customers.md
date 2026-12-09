@@ -13,11 +13,11 @@
 - It sets `orders.confirmation_sent_at` when an email is sent
 
 ### Acceptance criteria
-- [ ] The email has the order number, the products, the quantities, the total and the delivery address
-- [ ] The email goes to the customer's address on the order, or to `EMAIL_TEST_RECIPIENT` when it is set
-- [ ] A name with `<script>` in the delivery details is shown as text and not run
-- [ ] The same order gets one automatic email, even if the webhook runs twice (same idempotency key)
-- [ ] If Resend is down or takes longer than 8 seconds, `EmailUnavailableError` is thrown and the caller can log it
+- [x] The email has the order number, the products, the quantities, the total and the delivery address
+- [x] The email goes to the customer's address on the order, or to `EMAIL_TEST_RECIPIENT` when it is set
+- [x] A name with `<script>` in the delivery details is shown as text and not run
+- [x] The same order gets one automatic email, even if the webhook runs twice (same idempotency key)
+- [x] If Resend is down or takes longer than 8 seconds, `EmailUnavailableError` is thrown and the caller can log it
 
 ### Done when
 - [ ] Every criterion passes, checked by hand, and the tests and the build pass

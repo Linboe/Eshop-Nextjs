@@ -35,3 +35,34 @@
     from auth.users
     where email = '<TEST_USER_EMAIL>'
     on conflict (id) do nothing;
+
+    ## Ticket 10: Profile page
+
+**STAGE 2 - CUSTOMERS**
+
+## Ticket 25: Send the order confirmation
+
+> /implement ticket 25
+
+**The answer:** The full test gave time-out failures.
+• Checkout (4): empty delivery validation, valid order creation, paid/cancelled order display, and someone else’s order — each timed out at 5 seconds.
+• Orders (2): order page display and order history — timed out at 5 seconds.
+• Sold-out (2): one test timed out at 5 seconds; another expected no order but found one with ID 403.
+
+**Changes:** Apply only two test-harness changes: isolate the sold-out order assertion by fixture name, and give network-backed integration tests a 15-second default limit.
+
+note: started a whole new branch and redid everything beacuse of problems in earliery branch due to other tasks not being done yet.
+
+## Ticket 26: The resend route
+
+> /implement ticket 26
+
+**The answer:** 
+
+**Changes:** 
+
+
+
+
+
+
