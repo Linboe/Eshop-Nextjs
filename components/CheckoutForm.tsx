@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import CheckoutSteps from "@/components/CheckoutSteps";
 import ProductImage from "@/components/ProductImage";
-import { clearCart } from "@/lib/cart";
 import { formatPrice } from "@/lib/format";
 import { useCartProducts } from "@/lib/useCartProducts";
 
@@ -59,11 +58,11 @@ export default function CheckoutForm() {
     });
 
     if (res.status === 201) {
-      const data = await res.json();
-      clearCart();
-      router.push(`/orders/${data.id}`);
-      router.refresh();
-      return;
+      const data: { url?: string } = await res.json();
+      if (data.url) {
+        window.location.assign(data.url);
+        return;
+      }
     }
 
     if (res.status === 401) {
@@ -127,7 +126,7 @@ export default function CheckoutForm() {
               </div>
 
               <p className="rounded-2xl bg-sand-dark px-4 py-3 text-sm text-muted">
-                {`Clicking "Pay" places the order. The payment with Stripe is added in stage 2.`}
+                You pay on Stripe&apos;s page. If you cancel, your cart is kept.
               </p>
               {error && <p className="mt-4 text-sm text-red-700 dark:text-red-300">{error}</p>}
             </form>

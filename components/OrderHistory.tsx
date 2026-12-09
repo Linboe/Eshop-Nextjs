@@ -1,12 +1,13 @@
 // File: components/OrderHistory.tsx
-// Owner: Person C (Orders)   Tickets: 14
+// Owner: Orders   Tickets: 14, 22
 // The list of a customer's orders. Users place it on /profile.
 //
 // - Server Component with a userId prop. Read the orders newest first
-// - Each order: number, date, total, status, and a link to /orders/[id]
-// - No orders -> "No orders yet"
+// - Each order: number, date, total, status (pending, paid, cancelled), and a link to /orders/[id]
+// - Paid orders get the Send again button. No orders -> "No orders yet"
 
 import Link from "next/link";
+import ResendConfirmationButton from "@/components/ResendConfirmationButton";
 import { sql } from "@/lib/db";
 import { formatDate, formatPrice } from "@/lib/format";
 
@@ -34,8 +35,8 @@ export default async function OrderHistory({ userId }: { userId: string }) {
       {orders.map((order) => {
         const id = Number(order.id);
         return (
-          <li key={id}>
-            <Link href={`/orders/${id}`} className="panel flex items-baseline justify-between gap-4">
+          <li key={id} className="panel flex items-center justify-between gap-4">
+            <Link href={`/orders/${id}`} className="flex min-w-0 flex-1 items-baseline justify-between gap-4">
               <span>
                 {`Order ${id}`}
                 <span className="mt-1 block text-sm text-muted">{formatDate(new Date(order.created_at))}</span>
@@ -45,6 +46,7 @@ export default async function OrderHistory({ userId }: { userId: string }) {
                 <span className="mt-1 block text-right text-sm text-muted">{order.status}</span>
               </span>
             </Link>
+            {order.status === "paid" && <ResendConfirmationButton orderId={id} />}
           </li>
         );
       })}

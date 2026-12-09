@@ -3,7 +3,7 @@
 // Integration tests for orders.
 //
 // - Ticket 11: /checkout redirects when logged out, and returns 200 for the test customer
-// - Logged in: POST /api/orders -> 201 and the saved total = price from the database x quantity
+// - Logged in: POST /api/orders -> 201, status pending, and the saved total = price from the database x quantity
 // - No login -> 401. An empty field -> 400
 // - /orders/[id] shows the order; /orders/999999999 gives 404; /profile shows the order number
 // - Name the orders test-... and remove them in afterAll
@@ -86,10 +86,11 @@ test("the test customer can place an order", async () => {
   const body = await res.json();
   orderIds.push(Number(body.id));
 
-  const [saved] = await sql<{ total: number }[]>`
-    select total from orders where id = ${body.id}
+  const [saved] = await sql<{ total: number; status: string }[]>`
+    select total, status from orders where id = ${body.id}
   `;
   expect(Number(saved.total)).toBe(Number(product.price) * quantity);
+  expect(saved.status).toBe("pending");
 });
 
 test("the order page shows the test customer's order", async () => {
@@ -159,4 +160,51 @@ test("the profile shows the test customer's order number", async () => {
   expect(res.status).toBe(200);
   expect(html).toContain(`Order ${orderId}`);
   expect(html).toContain(`/orders/${orderId}`);
+});
+
+test("the order history lists newest first with status, and an empty history says there are no orders", async () => {
+  const cookie = await loginAsTestUser();
+  const email = process.env.TEST_USER_EMAIL;
+  if (!email) throw new Error("TEST_USER_EMAIL is not set");
+  const [user] = await sql<{ id: string }[]>`select id from auth.users where email = ${email}`;
+  const [older] = await sql<{ id: number }[]>`
+    insert into orders (user_id, full_name, address, postcode, city, total, status, created_at)
+    values (${user.id}, ${"test-older"}, ${"Street 1"}, ${"12345"}, ${"Town"}, 100, ${"cancelled"}, ${"2020-01-01T00:00:00Z"})
+    returning id
+  `;
+  const [newer] = await sql<{ id: number }[]>`
+    insert into orders (user_id, full_name, address, postcode, city, total, status, created_at)
+    values (${user.id}, ${"test-newer"}, ${"Street 1"}, ${"12345"}, ${"Town"}, 200, ${"paid"}, ${"2020-06-01T00:00:00Z"})
+    returning id
+  `;
+  orderIds.push(Number(older.id), Number(newer.id));
+
+  const res = await get("/profile", cookie);
+  const html = await res.text();
+  expect(res.status).toBe(200);
+  expect(html.indexOf(`Order ${Number(newer.id)}`)).toBeLessThan(html.indexOf(`Order ${Number(older.id)}`));
+  expect(html).toContain("paid");
+  expect(html).toContain("cancelled");
+
+  const newerAt = html.indexOf(`Order ${Number(newer.id)}`);
+  const newerBlock = html.slice(newerAt, html.indexOf("</li>", newerAt));
+  expect(newerBlock).toContain("Send again");
+  const olderAt = html.indexOf(`Order ${Number(older.id)}`);
+  const olderBlock = html.slice(olderAt, html.indexOf("</li>", olderAt));
+  expect(olderBlock).not.toContain("Send again");
+
+  const emptyEmail = `test-no-orders-${Date.now()}@example.com`;
+  const registered = await fetch("http://localhost:3000/api/auth/register", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email: emptyEmail, password: "test-password-123", fullName: "test-empty" }),
+  });
+  expect(registered.status).toBe(201);
+  const emptyCookie = registered.headers
+    .getSetCookie()
+    .map((item) => item.split(";")[0])
+    .join("; ");
+  const emptyPage = await get("/profile", emptyCookie);
+  expect(await emptyPage.text()).toContain("No orders yet");
+  await sql`delete from auth.users where email = ${emptyEmail}`;
 });

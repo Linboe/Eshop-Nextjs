@@ -7,6 +7,10 @@
 
 "use client";
 
-export default function ResendConfirmationButton() {
-  return null;
+export default function ResendConfirmationButton({ orderId }: { orderId: number }) {
+  return (
+    <button type="button" className="text-sm underline" data-order-id={orderId}>
+      Send again
+    </button>
+  );
 }
