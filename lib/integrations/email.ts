@@ -1,16 +1,24 @@
 // File: lib/integrations/email.ts
-// Owner: Customers   Stories: see docs/PRD.md   Ticket numbers: set when the tickets are written
+// Owner: Customers   Stories: C1, C2
 // All code that talks to Resend, with fetch (no library).
+// The function below is the agreed contract (docs/PRD.md, Touchpoints). Customers fills it in.
 //
-// - sendOrderConfirmation(orderId, kind) where kind is 'automatic' or 'resend'. It reads the address, the items and the total from the database, never from the browser
-// - POST https://api.resend.com/emails with an Authorization header and an Idempotency-Key. Automatic: 'order-confirmation-<orderId>'. Resend: a new random key every time
-// - If EMAIL_TEST_RECIPIENT is set, send to that address instead (delivered@resend.dev while developing)
-// - A time limit on every call (about 8 seconds). If Resend is down, throw an EmailUnavailableError
-//
-// Ticket 25 fills in the real email. Until then the call fails, and the webhook logs it.
+// - sendOrderConfirmation reads the address, the items and the total from the database, never from the browser
+// - Idempotency-Key: automatic = "order-confirmation-<orderId>", resend = a new random key every time
+// - If EMAIL_TEST_RECIPIENT is set, the email goes there instead
+// - A time limit of 8 seconds. If Resend is down, throw EmailUnavailableError
 
-export async function sendOrderConfirmation(orderId: number, kind: "automatic" | "resend") {
+export type ConfirmationKind = "automatic" | "resend";
+
+export class EmailUnavailableError extends Error {
+  constructor(reason: string) {
+    super(`Email is not available: ${reason}`);
+    this.name = "EmailUnavailableError";
+  }
+}
+
+export async function sendOrderConfirmation(orderId: number, kind: ConfirmationKind): Promise<void> {
   void orderId;
   void kind;
-  throw new Error("Email is not built yet");
+  throw new Error("Not built yet (Customers, ticket 25)");
 }

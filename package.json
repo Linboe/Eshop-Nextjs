@@ -9,7 +9,8 @@
     "test": "vitest run",
     "lint": "eslint",
     "home-images": "node scripts/home-images.mjs",
-    "fix-images": "bash scripts/fix-images.sh"
+    "fix-images": "bash scripts/fix-images.sh",
+    "index-products": "node --no-warnings --experimental-strip-types --env-file=.env scripts/index-products.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
@@ -19,6 +20,7 @@
     "postgres": "^4.1.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",
+    "stripe": "^23.2.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
