@@ -59,10 +59,10 @@
 - 502: shows "We could not send the email right now" and the button works again
 
 ### Acceptance criteria
-- [ ] Paid orders have the button and other orders do not
-- [ ] Clicking it sends the email and the button shows "Sent"
-- [ ] A second click within one minute shows the seconds to wait
-- [ ] When the email service is down, the page shows "We could not send the email right now" and does not crash
+- [x] Paid orders have the button and other orders do not
+- [x] Clicking it sends the email and the button shows "Sent"
+- [x] A second click within one minute shows the seconds to wait
+- [x] When the email service is down, the page shows "We could not send the email right now" and does not crash
 
 ### Done when
 - [ ] Every criterion passes, checked by hand, and the tests and the build pass

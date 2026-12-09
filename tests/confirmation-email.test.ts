@@ -124,6 +124,27 @@ async function makeOrder(status: "paid" | "pending" = "paid", userId?: string) {
   return Number(order.id);
 }
 
+test("C2: only paid orders show the resend button in order history", async () => {
+  const cookie = await loginAsTestUser();
+  const paidOrderId = await makeOrder("paid");
+  const pendingOrderId = await makeOrder("pending");
+
+  const response = await fetch(`${BASE}/profile`, {
+    headers: { Cookie: cookie },
+  });
+  expect(response.status).toBe(200);
+
+  const html = await response.text();
+  const orderItems = html.split("</li>");
+  const paidOrderItem = orderItems.find((item) => item.includes(`href="/orders/${paidOrderId}"`));
+  const pendingOrderItem = orderItems.find((item) =>
+    item.includes(`href="/orders/${pendingOrderId}"`),
+  );
+
+  expect(paidOrderItem).toContain("Send again");
+  expect(pendingOrderItem).not.toContain("Send again");
+});
+
 test(
   "a paid order gets one confirmation and records the sent time",
   async () => {
