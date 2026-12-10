@@ -3,6 +3,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { categories } from "@/lib/categories";
 import CartCount from "@/components/CartCount";
 import LogoutButton from "@/components/LogoutButton";
+import HeaderSearch from "@/components/HeaderSearch";
 
 export default async function Header() {
   const user = await getCurrentUser(); 
@@ -35,6 +36,7 @@ export default async function Header() {
               Log in
             </Link>
           )}
+          <HeaderSearch />
           <CartCount />
         </div>
       </nav>

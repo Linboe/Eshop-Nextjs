@@ -59,7 +59,7 @@ export default function ResendConfirmationButton({ orderId }: { orderId: number 
     <div className="flex flex-col items-start gap-1">
       <button
         type="button"
-        className="text-sm underline disabled:cursor-not-allowed disabled:opacity-50"
+        className="rounded-full border border-mocha px-4 py-2 text-sm font-medium transition hover:bg-mocha hover:text-sand disabled:cursor-not-allowed disabled:opacity-50"
         disabled={status === "sending" || retryAfterSeconds > 0}
         onClick={handleClick}
       >
