@@ -24,7 +24,7 @@ export default function Pagination({
   const hasNext = page < totalPages;
 
   return (
-    <nav aria-label="Pages" className="mt-14 flex items-center justify-center gap-4">
+    <nav aria-label="Pages" className="mt-14 flex flex-wrap items-center justify-center gap-2 sm:gap-4">
       {hasPrevious ? (
         <Link href={productListHref({ q, category, page: page - 1 })} className="chip" rel="prev">
           ← Previous

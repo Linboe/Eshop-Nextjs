@@ -66,7 +66,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-12 md:px-12">
-      <h1 className="heading anim-up mb-7 text-5xl md:text-6xl" style={{ animationDelay: "80ms" }}>
+      <h1 className="heading anim-up mb-7 text-4xl md:text-6xl" style={{ animationDelay: "80ms" }}>
         {q ? `Results for “${q}”` : "All pieces"}
       </h1>
 
