@@ -21,7 +21,7 @@ export default function ProductCard({
     <Reveal delay={(index % 4) * 90}>
       <div className="relative transition duration-500 hover:-translate-y-1">
         <Link href={`/products/${product.id}`} className="group relative block">
-          <ProductImage product={product} className={`rounded-[28px] ${imageClass}`} />
+          <ProductImage product={product} className={`rounded-[28px] ${imageClass}`} eager={index < 3} />
           {soldOut && <span className="chip chip-on absolute top-3 left-3">Sold out</span>}
           <div className="mt-4 flex items-start justify-between gap-4">
             <div>

@@ -67,7 +67,7 @@ export default function CartList() {
           <span className="label-small">Total</span>
           <span className="heading text-3xl">{formatPrice(total)}</span>
         </div>
-        <Link href="/checkout" className="btn w-full">
+        <Link href="/checkout" className="btn w-full !bg-mocha !text-sand transition hover:!bg-pink hover:!text-mocha">
           Go to checkout
         </Link>
       </div>

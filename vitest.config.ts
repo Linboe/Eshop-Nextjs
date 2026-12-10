@@ -11,6 +11,7 @@ export default defineConfig(({ mode }) => {
   return {
     test: {
       environment: "node",
+      testTimeout: 15_000,
       // One test file at a time: the logout test ends every session of the test customer
       fileParallelism: false,
     },

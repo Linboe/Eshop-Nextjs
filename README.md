@@ -50,7 +50,7 @@ Copy `.env.example` to `.env` and fill in the values. Never commit `.env`, and n
 ### Stripe (payment, Orders)
 1. Make an account at stripe.com and stay in **test mode**
 2. Developers > API keys: copy the secret key (it starts with `sk_test_`) to `STRIPE_SECRET_KEY`
-3. Install the Stripe CLI and run `stripe listen --forward-to localhost:3000/api/webhooks/stripe`. Copy the `whsec_...` it prints to `STRIPE_WEBHOOK_SECRET`
+3. Install the Stripe CLI and run `stripe listen --events checkout.session.completed,checkout.session.expired --forward-to localhost:3000/api/webhooks/stripe`. Copy the `whsec_...` it prints to `STRIPE_WEBHOOK_SECRET`
 4. Test card: 4242 4242 4242 4242, any future date, any 3 digits
 5. On Vercel, add a webhook in the Stripe dashboard that points to the Vercel address. It has its own `STRIPE_WEBHOOK_SECRET`
 
@@ -59,3 +59,7 @@ Copy `.env.example` to `.env` and fill in the values. Never commit `.env`, and n
 2. API Keys: create a key and copy it to `RESEND_API_KEY`
 3. Set `RESEND_FROM=Cozy Co <onboarding@resend.dev>`
 4. For tests, set `EMAIL_TEST_RECIPIENT=delivered@resend.dev`. Without our own domain Resend only sends to the account's own address, so remove this line before the demo
+
+### Forgot password (Supabase)
+1. Authentication > URL Configuration: Site URL `http://localhost:3000` (the Vercel address in production). Add `http://localhost:3000/auth/confirm**` to Redirect URLs. The link only works in the same browser that asked for the email
+3. The built-in email of Supabase only sends a few emails per hour. That is enough for tests and the demo

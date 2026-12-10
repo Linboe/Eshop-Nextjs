@@ -37,7 +37,7 @@ function first(value: RawParam) {
 
 export function parseProductQuery(params: { q?: RawParam; category?: RawParam; page?: RawParam }): ProductQuery {
   const rawQ = first(params.q) ?? "";
-  const rawCategory = first(params.category);
+  const rawCategory = first(params.category) || undefined; // an empty category= counts as no category
   const rawPage = first(params.page);
 
   const q = searchWordSchema.safeParse(rawQ);

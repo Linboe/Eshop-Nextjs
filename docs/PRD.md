@@ -115,6 +115,13 @@ As a customer, I want a profile page, so that I can see my account details.
 - [ ] `/profile` also shows my order history (see O4)
 - [ ] If I am not logged in, `/profile` sends me to `/login`
 
+**U5. Forgot password**
+As a customer, I want to choose a new password if I have forgotten mine, so that I can log in again.
+- [ ] `/login` has a "Forgot password?" link to `/forgot-password`
+- [ ] Entering an email sends a link to choose a new password. An unknown email gets the same answer, so nobody can see which emails have accounts
+- [ ] The link opens `/reset-password`, where I type the new password twice (at least 8 characters) and am sent to `/profile`
+- [ ] An old or used link shows "The link has expired" and a way to ask for a new one
+
 ### Orders (O)
 
 **O1. Checkout page**
@@ -197,6 +204,8 @@ Pages read the database through `lib/db.ts` and the search service through `lib/
 | GET | `/api/products?ids=1,2,3` | Comma-separated product ids | Everyone | 200 list of products; 400 if `ids` is missing or not numbers |
 | POST | `/api/auth/register` | `{ email, password, fullName }` | Visitor | 201 account created and logged in; 400 invalid input (password under 8 characters, empty name); 409 email already in use |
 | POST | `/api/auth/login` | `{ email, password }` | Visitor | 200 logged in; 401 wrong email or password |
+| POST | `/api/auth/forgot-password` | `{ email }` | Visitor | 200 always for a valid email (also when no account has it); 400 not a valid email; 429 too many emails |
+| POST | `/api/auth/update-password` | `{ password }` | Customer (logged in by the email link) | 200 saved; 400 under 8 characters or refused; 401 not logged in |
 | POST | `/api/auth/logout` | nothing | Customer | 204 logged out |
 | POST | `/api/orders` | `{ fullName, address, postcode, city, items: [{ productId, quantity }] }` | Customer | 201 `{ id, url }` where url is Stripe's payment page; 400 empty cart, empty field or unknown product; 401 not logged in; 409 not enough stock, with the products and how many are left; 502 Stripe is not available (the order is set to cancelled) |
 | POST | `/api/webhooks/stripe` | The raw body and the `Stripe-Signature` header | Stripe | 200 handled or ignored; 400 wrong or missing signature; 500 the transaction failed (Stripe tries again) |
@@ -249,7 +258,7 @@ All tests only touch rows they made themselves, named `test-…`, and remove the
 - Reserving stock while a customer pays, partial refunds and returns
 - Product variants (color, size), reviews, wishlist
 - Autocomplete and search suggestions
-- Saved delivery addresses, password reset, email confirmation of new accounts
+- Saved delivery addresses, email confirmation of new accounts
 - Other emails than the order confirmation
 
 ## Open questions

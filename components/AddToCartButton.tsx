@@ -31,7 +31,7 @@ export default function AddToCartButton({
         onClick={handleClick}
         disabled={soldOut}
         aria-label={soldOut ? "Sold out" : "Add to cart"}
-        className={`flex h-11 w-11 items-center justify-center rounded-full bg-pink text-2xl text-cocoa transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-40 ${className}`}
+        className={`flex h-11 w-11 items-center justify-center rounded-full bg-mocha text-2xl text-sand transition hover:bg-pink hover:text-mocha disabled:cursor-not-allowed disabled:opacity-40 ${className}`}
       >
         {added ? "✓" : "+"}
       </button>
@@ -42,7 +42,7 @@ export default function AddToCartButton({
     <button
       onClick={handleClick}
       disabled={soldOut}
-      className={`btn w-full disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
+      className={`btn w-full !bg-mocha !text-sand transition hover:!bg-pink hover:!text-mocha disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
     >
       {soldOut ? "Sold out" : added ? "Added to cart" : "Add to cart"}
     </button>

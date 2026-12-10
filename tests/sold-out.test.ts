@@ -34,7 +34,12 @@ test("P9: a product with stock 0 shows 'Sold out' on its page", async () => {
   expect(html).toMatch(/<button[^>]*disabled/);
 });
 
-const delivery = { fullName: "test-sold-out", address: "Street 1", postcode: "12345", city: "Town" };
+const delivery = {
+  fullName: `test-sold-out-${Date.now()}`,
+  address: "Street 1",
+  postcode: "12345",
+  city: "Town",
+};
 
 test("P9: POST /api/orders with a sold-out product gives 409 and saves no order", async () => {
   const cookie = await loginAsTestUser();
@@ -47,7 +52,7 @@ test("P9: POST /api/orders with a sold-out product gives 409 and saves no order"
   expect(body.problems[0].name).toContain("test-sold-out");
   expect(body.problems[0].available).toBe(0);
 
-  const saved = await sql`select id from orders where full_name = 'test-sold-out'`;
+  const saved = await sql`select id from orders where full_name = ${delivery.fullName}`;
   expect(saved).toHaveLength(0);
 });
 

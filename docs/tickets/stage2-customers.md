@@ -13,14 +13,14 @@
 - It sets `orders.confirmation_sent_at` when an email is sent
 
 ### Acceptance criteria
-- [ ] The email has the order number, the products, the quantities, the total and the delivery address
-- [ ] The email goes to the customer's address on the order, or to `EMAIL_TEST_RECIPIENT` when it is set
-- [ ] A name with `<script>` in the delivery details is shown as text and not run
-- [ ] The same order gets one automatic email, even if the webhook runs twice (same idempotency key)
-- [ ] If Resend is down or takes longer than 8 seconds, `EmailUnavailableError` is thrown and the caller can log it
+- [x] The email has the order number, the products, the quantities, the total and the delivery address
+- [x] The email goes to the customer's address on the order, or to `EMAIL_TEST_RECIPIENT` when it is set
+- [x] A name with `<script>` in the delivery details is shown as text and not run
+- [x] The same order gets one automatic email, even if the webhook runs twice (same idempotency key)
+- [x] If Resend is down or takes longer than 8 seconds, `EmailUnavailableError` is thrown and the caller can log it
 
 ### Done when
-- [ ] Every criterion passes, checked by hand, and the tests and the build pass
+- [x] Every criterion passes, checked by hand, and the tests and the build pass
   (`tests/confirmation-email.test.ts` with `EMAIL_TEST_RECIPIENT=delivered@resend.dev`; remove it before the demo)
 
 ## 26: The resend route
@@ -37,16 +37,16 @@
 - If Resend definitively confirms it did not accept the email, release the reservation so the customer can retry immediately. If the result is uncertain (for example, a timeout or lost response), keep the reservation for one minute to avoid a possible duplicate. In either failure case, answer 502
 
 ### Acceptance criteria
-- [ ] The owner of a paid order gets 200, `confirmation_sent_at` is updated, and `confirmation_attempted_at` reserves the send
-- [ ] A second try within one minute gives 429 with `retryAfterSeconds`, and no second email is sent (also with two requests at the same time)
-- [ ] Someone else's order, a missing order and an unpaid order give 404
-- [ ] Without a login the answer is 401
-- [ ] Every try uses its own idempotency key
-- [ ] If Resend definitively rejects the request without accepting the email, the answer is 502 and the customer can try again at once
-- [ ] If Resend's outcome is uncertain, the answer is 502 but the one-minute reservation remains, so an immediate retry gets 429
+- [x] The owner of a paid order gets 200, `confirmation_sent_at` is updated, and `confirmation_attempted_at` reserves the send
+- [x] A second try within one minute gives 429 with `retryAfterSeconds`, and no second email is sent (also with two requests at the same time)
+- [x] Someone else's order, a missing order and an unpaid order give 404
+- [x] Without a login the answer is 401
+- [x] Every try uses its own idempotency key
+- [x] If Resend definitively rejects the request without accepting the email, the answer is 502 and the customer can try again at once
+- [x] If Resend's outcome is uncertain, the answer is 502 but the one-minute reservation remains, so an immediate retry gets 429
 
 ### Done when
-- [ ] Every criterion passes, checked by hand, and the tests and the build pass
+- [x] Every criterion passes, checked by hand, and the tests and the build pass
 
 ## 27: The "Send again" button
 **Owner:** Customers   **User stories:** C2   **Blocked by:** 26, 22
@@ -59,10 +59,10 @@
 - 502: shows "We could not send the email right now" and the button works again
 
 ### Acceptance criteria
-- [ ] Paid orders have the button and other orders do not
-- [ ] Clicking it sends the email and the button shows "Sent"
-- [ ] A second click within one minute shows the seconds to wait
-- [ ] When the email service is down, the page shows "We could not send the email right now" and does not crash
+- [x] Paid orders have the button and other orders do not
+- [x] Clicking it sends the email and the button shows "Sent"
+- [x] A second click within one minute shows the seconds to wait
+- [x] When the email service is down, the page shows "We could not send the email right now" and does not crash
 
 ### Done when
-- [ ] Every criterion passes, checked by hand, and the tests and the build pass
+- [x] Every criterion passes, checked by hand, and the tests and the build pass
