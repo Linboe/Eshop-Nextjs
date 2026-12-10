@@ -2,10 +2,17 @@
 // Owner: Products   Stories: P6
 // A small search box in the header. Submitting opens /products?q=... (the same search as on /products).
 // fullWidth: the box fills its row (used on phones, where it has a row of its own).
+// Hidden on /products, which has its own big search box, so the page never shows two.
+
+"use client";
 
 import Form from "next/form";
+import { usePathname } from "next/navigation";
 
 export default function HeaderSearch({ id, fullWidth = false }: { id: string; fullWidth?: boolean }) {
+  const pathname = usePathname();
+  if (pathname === "/products") return null;
+
   return (
     <Form action="/products" role="search" className="flex items-center">
       <label htmlFor={id} className="sr-only">
