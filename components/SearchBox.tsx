@@ -22,18 +22,19 @@ export default function SearchBox({ q, category }: { q?: string; category?: stri
         defaultValue={q}
         maxLength={MAX_SEARCH_LENGTH}
         placeholder="Search lamps, oak, linen..."
-        className="w-full rounded-full border border-line bg-cream py-4 pr-32 pl-6 outline-none transition focus:border-mocha"
+        className="w-full rounded-full border border-line bg-cream py-4 pr-16 pl-6 sm:pr-32 outline-none transition focus:border-mocha"
       />
       {category && <input type="hidden" name="category" value={category} />}
       <button
         type="submit"
+        aria-label="Search"
         className="absolute top-1/2 right-2 flex -translate-y-1/2 items-center gap-2 rounded-full bg-mocha px-5 py-2.5 text-sm font-medium text-sand transition hover:bg-pink hover:text-mocha"
       >
         <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2">
           <circle cx="11" cy="11" r="7" />
           <path d="m20 20-3.5-3.5" strokeLinecap="round" />
         </svg>
-        Search
+        <span className="hidden sm:inline">Search</span>
       </button>
     </Form>
   );

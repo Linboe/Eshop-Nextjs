@@ -69,9 +69,9 @@ export default async function OrderHistory({ userId }: { userId: string }) {
             key={id}
             className="panel flex flex-wrap items-center gap-4 transition duration-300 hover:-translate-y-0.5 hover:shadow-lg"
           >
-            <Link href={`/orders/${id}`} className="flex min-w-0 flex-1 items-center gap-5">
+            <Link href={`/orders/${id}`} className="flex min-w-0 flex-1 items-center gap-3 sm:gap-5">
               {/* Up to three product photos that overlap a little */}
-              <div className="flex shrink-0 -space-x-4">
+              <div className="flex shrink-0 -space-x-3 sm:-space-x-4">
                 {shown.map((line) => (
                   <ProductImage
                     key={line.product_id}
@@ -83,18 +83,18 @@ export default async function OrderHistory({ userId }: { userId: string }) {
                         category: line.category,
                       } as Product
                     }
-                    className="h-16 w-16 rounded-full ring-4 ring-cream"
+                    className="h-11 w-11 rounded-full ring-4 ring-cream sm:h-16 sm:w-16"
                   />
                 ))}
                 {lines.length > 3 && (
-                  <span className="flex h-16 w-16 items-center justify-center rounded-full bg-sand-dark text-sm font-medium ring-4 ring-cream">
+                  <span className="flex h-11 w-11 items-center sm:h-16 sm:w-16 justify-center rounded-full bg-sand-dark text-sm font-medium ring-4 ring-cream">
                     {`+${lines.length - 3}`}
                   </span>
                 )}
               </div>
 
               <span className="min-w-0 flex-1">
-                <span className="heading block text-xl">{`Order ${id}`}</span>
+                <span className="heading block text-lg sm:text-xl">{`Order ${id}`}</span>
                 <span className="mt-1 block text-sm text-muted">
                   {formatDate(new Date(order.created_at))}
                   {count > 0 && ` · ${count} ${count === 1 ? "item" : "items"}`}

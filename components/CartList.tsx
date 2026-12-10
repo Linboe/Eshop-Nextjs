@@ -26,9 +26,9 @@ export default function CartList() {
     <div className="grid items-start gap-8 lg:grid-cols-[1.6fr_1fr]">
       <div className="panel">
         {lines.map(({ product, quantity }) => (
-          <div key={product.id} className="flex items-center gap-4 border-b border-line py-5 first:pt-0 last:border-b-0 last:pb-0">
+          <div key={product.id} className="flex flex-wrap items-center gap-4 border-b border-line py-5 first:pt-0 last:border-b-0 last:pb-0">
             <ProductImage product={product} className="h-20 w-20 shrink-0 rounded-2xl" />
-            <div className="flex-1">
+            <div className="min-w-0 flex-1">
               <Link href={`/products/${product.id}`} className="heading text-xl hover:underline">
                 {product.name}
               </Link>
@@ -38,6 +38,7 @@ export default function CartList() {
                 Remove
               </button>
             </div>
+            <div className="flex w-full items-center justify-between gap-4 sm:w-auto">
             <div className="flex items-center gap-3 rounded-full border border-line px-3 py-1">
               <button
                 onClick={() => setQuantity(product.id, quantity - 1)}
@@ -57,6 +58,7 @@ export default function CartList() {
               </button>
             </div>
             <div className="w-24 text-right font-medium">{formatPrice(product.price * quantity)}</div>
+            </div>
           </div>
         ))}
       </div>

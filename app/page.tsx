@@ -21,11 +21,11 @@ export default async function HomePage() {
   return (
     <div className="mx-auto w-full max-w-7xl px-4 md:px-12">
       {/* Hero */}
-      <section className="mt-6 grid items-center gap-10 rounded-[40px] bg-mocha p-8 text-sand md:p-16 lg:grid-cols-[1.1fr_1fr]">
+      <section className="mt-6 grid items-center gap-10 rounded-[40px] bg-mocha p-6 text-sand sm:p-10 md:p-16 lg:grid-cols-[1.1fr_1fr]">
         <div>
           <p className="label-small anim-up !text-sage">New season</p>
           <h1
-            className="heading anim-up mt-4 text-5xl leading-none md:text-7xl"
+            className="heading anim-up mt-4 text-4xl leading-none sm:text-5xl md:text-7xl"
             style={{ animationDelay: "120ms" }}
           >
             Rooms worth coming home to
@@ -139,7 +139,7 @@ export default async function HomePage() {
 
       {/* Call to action */}
       <Reveal className="mt-20">
-        <section className="flex flex-col items-start justify-between gap-6 rounded-[40px] bg-sage p-8 md:flex-row md:items-center md:p-14">
+        <section className="flex flex-col items-start justify-between gap-6 rounded-[40px] bg-sage p-6 sm:p-8 md:flex-row md:items-center md:p-14">
           <div>
             <h2 className="heading text-3xl md:text-4xl">Find your next favorite piece</h2>
             <p className="mt-2 text-muted">Browse the whole collection and filter by category.</p>

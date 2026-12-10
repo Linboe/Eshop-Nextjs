@@ -1,22 +1,25 @@
 // File: components/HeaderSearch.tsx
 // Owner: Products   Stories: P6
 // A small search box in the header. Submitting opens /products?q=... (the same search as on /products).
+// fullWidth: the box fills its row (used on phones, where it has a row of its own).
 
 import Form from "next/form";
 
-export default function HeaderSearch() {
+export default function HeaderSearch({ id, fullWidth = false }: { id: string; fullWidth?: boolean }) {
   return (
     <Form action="/products" role="search" className="flex items-center">
-      <label htmlFor="header-search" className="sr-only">
+      <label htmlFor={id} className="sr-only">
         Search products
       </label>
       <input
-        id="header-search"
+        id={id}
         name="q"
         type="search"
         maxLength={100}
         placeholder="Search..."
-        className="w-28 rounded-full border border-line bg-transparent px-4 py-2 text-sm outline-none transition focus:w-44 focus:border-mocha md:w-40 md:focus:w-56"
+        className={`rounded-full border border-line bg-transparent px-4 py-2 text-base outline-none transition focus:border-mocha md:text-sm ${
+          fullWidth ? "w-full" : "w-40 focus:w-56"
+        }`}
       />
     </Form>
   );
