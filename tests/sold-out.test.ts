@@ -86,7 +86,7 @@ test("P9: a product with enough stock is not blocked by the stock check", async 
     expect(res.status).toBe(201);
     orderId = Number((await res.json()).id);
   } finally {
-    if (orderId) await sql`delete from orders where id = ${orderId}`;
+    await sql`delete from orders where id in (select order_id from order_items where product_id = ${enough.id})`;
     await sql`delete from products where id = ${enough.id}`;
   }
 });
