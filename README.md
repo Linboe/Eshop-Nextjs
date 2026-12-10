@@ -1,3 +1,6 @@
+## Live Link
+Visit our site [Cozyco](https://cozy-co.vercel.app)
+
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started
