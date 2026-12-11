@@ -8,6 +8,7 @@
 // - A key that does not start with sk_test_ starts no payment
 
 import { getCurrentUser } from "@/lib/auth";
+import { saveDetails } from "@/lib/customer-details";
 import { cancelOrder, createPendingOrder } from "@/lib/orders";
 import { createCheckoutSession, PaymentUnavailableError } from "@/lib/integrations/payment";
 import { checkoutBody } from "@/lib/schemas/orders";
@@ -48,6 +49,13 @@ export async function POST(request: Request) {
   const order = await createPendingOrder(user.id, { fullName, address, postcode, city }, items);
   if (!order) {
     return Response.json({ error: "Unknown product" }, { status: 400 });
+  }
+
+  // Remember the delivery details for the next checkout. A failure here must not stop the payment
+  try {
+    await saveDetails(user.id, { fullName, address, postcode, city });
+  } catch (error) {
+    console.error("Could not save the delivery details:", error);
   }
 
   try {

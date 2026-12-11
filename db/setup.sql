@@ -112,3 +112,9 @@ alter table public.orders add column if not exists confirmation_attempted_at tim
 
 create unique index if not exists orders_stripe_session_id_key
   on public.orders (stripe_session_id);
+-- Saved delivery details: the checkout fills them in for returning customers.
+-- Run once in Supabase > SQL Editor. Safe to run twice. Nothing is deleted.
+alter table public.profiles add column if not exists delivery_name text;
+alter table public.profiles add column if not exists address text;
+alter table public.profiles add column if not exists postcode text;
+alter table public.profiles add column if not exists city text;
