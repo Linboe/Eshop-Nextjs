@@ -18,13 +18,21 @@ function Field({ label, error, children }: { label: string; error?: string; chil
   );
 }
 
-export default function CheckoutForm() {
+type Delivery = { fullName: string; address: string; postcode: string; city: string };
+
+export default function CheckoutForm({
+  initialDelivery = { fullName: "", address: "", postcode: "", city: "" },
+  saved = false,
+}: {
+  initialDelivery?: Delivery;
+  saved?: boolean;
+}) {
   const router = useRouter();
   const { cart, lines, total, loading } = useCartProducts();
 
   // Step 1 is the delivery details, step 2 is the payment.
   const [step, setStep] = useState<1 | 2>(1);
-  const [delivery, setDelivery] = useState({ fullName: "", address: "", postcode: "", city: "" });
+  const [delivery, setDelivery] = useState<Delivery>(initialDelivery);
   const [error, setError] = useState("");
   const [paying, setPaying] = useState(false);
 
@@ -93,7 +101,12 @@ export default function CheckoutForm() {
       <div className="grid items-start gap-8 lg:grid-cols-[1.3fr_1fr]">
         {step === 1 ? (
           <form key="delivery" id="delivery-form" onSubmit={goToPayment} className="panel anim-up">
-            <p className="label-small mb-4">Delivery details</p>
+            <p className="label-small mb-2">Your details</p>
+            <p className="mb-5 text-sm text-muted">
+              {saved
+                ? "We filled in the details from your last order. Change them if you need to."
+                : "We save your details, so next time the checkout is already filled in."}
+            </p>
             <Field label="Full name">
               <input value={delivery.fullName} onChange={changeDelivery("fullName")} type="text" className="input" />
             </Field>

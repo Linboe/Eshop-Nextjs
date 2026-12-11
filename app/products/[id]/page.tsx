@@ -40,7 +40,20 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
             <h1 className="heading mt-2 mb-3 text-4xl md:text-5xl">{product.name}</h1>
             <p className="text-2xl font-medium">{formatPrice(product.price)}</p>
             {soldOut && <p className="chip chip-on mt-3">Sold out</p>}
-            <p className="my-6 leading-relaxed text-muted">{product.description}</p>
+            <p className="mt-6 leading-relaxed text-muted">{product.description}</p>
+
+            {/* Stock, read from the database on every visit */}
+            <p className="mt-4 mb-6 flex items-center gap-2 text-sm font-medium">
+              <span
+                aria-hidden="true"
+                className={`h-2.5 w-2.5 rounded-full ${soldOut ? "bg-muted" : product.stock <= 3 ? "bg-pink" : "bg-sage ring-1 ring-mocha/30"}`}
+              />
+              {soldOut
+                ? "Out of stock"
+                : product.stock <= 3
+                  ? `Only ${product.stock} left in stock`
+                  : `In stock: ${product.stock} pieces`}
+            </p>
 
             <AddToCartButton productId={product.id} soldOut={soldOut} />
 
