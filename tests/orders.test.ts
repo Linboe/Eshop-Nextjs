@@ -126,7 +126,7 @@ test("the order page shows the test customer's order", async () => {
   expect(html).toContain("12345");
   expect(html).toContain("Town");
   expect(html).toContain(product.name);
-  expect(html).toContain(`Qty ${quantity}`);
+  expect(html).toContain(`Quantity: ${quantity}`);
   expect(html).toContain(formatPrice(total));
   expect(html).toContain(formatDate(new Date(order.created_at)));
 });

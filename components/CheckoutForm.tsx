@@ -156,7 +156,7 @@ export default function CheckoutForm({
                 <ProductImage product={product} className="h-16 w-16 shrink-0 rounded-2xl" />
                 <div className="flex-1">
                   <div className="font-medium">{product.name}</div>
-                  <div className="label-small">{`Qty ${quantity}`}</div>
+                  <div className="label-small">{`Quantity: ${quantity}`}</div>
                 </div>
                 <span className="font-medium">{formatPrice(product.price * quantity)}</span>
               </div>

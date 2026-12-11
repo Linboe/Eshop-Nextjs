@@ -90,7 +90,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                 />
                 <span className="min-w-0 flex-1">
                   <span className="block font-medium">{item.product_name}</span>
-                  <span className="mt-1 block text-sm text-muted">{`Qty ${item.quantity}`}</span>
+                  <span className="mt-1 block text-sm text-muted">{`Quantity: ${item.quantity}`}</span>
                 </span>
                 <span className="font-medium whitespace-nowrap">
                   {formatPrice(Number(item.unit_price) * item.quantity)}
