@@ -5,11 +5,24 @@
 // - Submitting opens /products?q=... on page 1, and keeps the category
 // - Uses next/form: it moves to the new URL without a full reload, and works
 //   as a normal form even without JavaScript
+// - Emptying the box (or the small x in it) goes back to all products, and keeps the category
+
+"use client";
 
 import Form from "next/form";
-import { MAX_SEARCH_LENGTH } from "@/lib/schemas/products";
+import { useRouter } from "next/navigation";
+import { MAX_SEARCH_LENGTH, productListHref } from "@/lib/schemas/products";
 
 export default function SearchBox({ q, category }: { q?: string; category?: string }) {
+  const router = useRouter();
+
+  function handleChange(event: React.ChangeEvent<HTMLInputElement>) {
+    // Only when there was a search: an empty box shows all products again
+    if (q && event.target.value.trim() === "") {
+      router.push(productListHref({ category }));
+    }
+  }
+
   return (
     <Form action="/products" role="search" className="relative w-full max-w-xl">
       <label htmlFor="search" className="sr-only">
@@ -19,7 +32,9 @@ export default function SearchBox({ q, category }: { q?: string; category?: stri
         id="search"
         name="q"
         type="search"
+        key={q ?? ""}
         defaultValue={q}
+        onChange={handleChange}
         maxLength={MAX_SEARCH_LENGTH}
         placeholder="Search lamps, oak, linen..."
         className="w-full rounded-full border border-line bg-cream py-4 pr-16 pl-6 sm:pr-32 outline-none transition focus:border-mocha"
